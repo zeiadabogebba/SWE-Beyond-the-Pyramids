@@ -1,0 +1,94 @@
+/* Destinations, hotel / activity, search and compare pages. Cards reuse favourites.css. */
+.ex-page { padding: 40px 48px; }
+
+.ex-head { text-align: center; margin-bottom: var(--space-xl); }
+.ex-head h1 { font-family: var(--font-display); }
+.ex-head a, .ex-clear { color: var(--gold-primary); }
+
+.ex-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 640px;
+    margin: 0 auto var(--space-xl);
+    padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+}
+.ex-search > i { color: var(--gold-primary); }
+.ex-search input { flex: 1; min-width: 0; margin: 0; padding: 0.4rem 0; border: 0; background: none; color: var(--color-text); box-shadow: none; outline: none; }
+.ex-search:focus-within { border-color: var(--gold-primary); }
+
+.ex-card .fav-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex-card .fav-card__img { overflow: hidden; }
+.ex-card .fav-card__body { flex: 1; }
+.ex-card .fav-card__name { text-decoration: none; }
+.ex-card .fav-card__price { margin-top: auto; padding-top: 0.5rem; }
+.fav-card__price small { font-weight: 400; color: var(--color-text-muted); }
+/* The whole card opens the page; the heart and the compare box stay clickable on top. */
+article.ex-card a.fav-card__name::after { content: ''; position: absolute; inset: 0; }
+article.ex-card .fav-btn, .ex-compare-toggle { z-index: 2; }
+.ex-clamp { margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+.ex-compare-toggle { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; width: max-content; margin: 0.5rem 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); cursor: pointer; }
+.ex-compare-toggle input { width: auto; margin: 0; accent-color: var(--gold-primary); }
+
+.ex-hero { position: relative; height: 320px; border-radius: var(--radius-lg); overflow: hidden; }
+.ex-hero img { width: 100%; height: 100%; object-fit: cover; }
+.ex-hero__text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); }
+.ex-hero__text h1 { margin: 0.3rem 0; color: #fff; font-family: var(--font-display); }
+.ex-hero__text p, .ex-back { margin: 0; color: #eee; }
+
+.ex-intro { max-width: 75ch; margin: var(--space-xl) 0; }
+.ex-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.ex-section { margin-top: var(--space-xl); }
+.ex-section h2 { font-family: var(--font-display); margin-bottom: var(--space-md); }
+
+/* Reviews of a hotel or activity */
+.ex-rating { margin-left: 0.75rem; font-family: var(--font-body, inherit); font-size: var(--text-sm); color: var(--gold-primary); }
+.ex-review { margin-bottom: var(--space-md); }
+.ex-review header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: baseline; }
+.ex-review header span { color: var(--gold-primary); letter-spacing: 0.1em; }
+.ex-review header small { color: var(--color-text-muted); }
+.ex-review h3 { margin: 0.6rem 0 0.2rem; font-size: 1rem; }
+.ex-review p { margin: 0; overflow-wrap: anywhere; }
+.ex-review__photos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.ex-review__photos img { width: 84px; height: 84px; object-fit: cover; border-radius: var(--radius-sm); }
+.ex-review__reply { margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--color-surface-alt); border-radius: var(--radius-sm); }
+
+.ex-book { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-lg); margin-top: var(--space-xl); align-items: start; }
+.ex-panel { padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.ex-panel h2 { font-family: var(--font-display); margin-bottom: var(--space-md); }
+.ex-panel label, .ex-filters label { display: block; margin-bottom: var(--space-md); font-size: var(--text-sm); color: var(--color-text-secondary); }
+.ex-panel input, .ex-panel select, .ex-filters input, .ex-filters select { width: 100%; margin-top: 0.3rem; }
+.ex-total { display: flex; justify-content: space-between; }
+.ex-total strong { color: var(--gold-primary); }
+.ex-error { color: var(--color-danger); }
+.ex-error:empty { display: none; }
+.ex-panel .btn { width: 100%; }
+
+.ex-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; align-items: end; padding: var(--space-lg); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.ex-filters label { margin: 0; }
+.ex-filters__q { grid-column: span 2; }
+.ex-clear { align-self: center; }
+.ex-count { margin: var(--space-md) 0; color: var(--color-text-muted); }
+
+.ex-comparebar { position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 0.75rem; margin-top: var(--space-lg); padding: 0.8rem 1.2rem; background: var(--color-surface); border: 1px solid var(--gold-primary); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.ex-comparebar[hidden], .ex-comparebar [hidden] { display: none; }
+.ex-comparebar span { flex: 1; }
+
+.ex-tablewrap { overflow-x: auto; }
+.ex-table { width: 100%; min-width: 640px; table-layout: fixed; border-collapse: collapse; background: var(--color-surface); }
+.ex-table th, .ex-table td { padding: 0.9rem 1rem; text-align: start; vertical-align: top; border: 1px solid var(--color-border); color: var(--color-text); white-space: normal; text-transform: none; letter-spacing: normal; }
+.ex-table tr > :first-child { width: 130px; }
+.ex-table tbody th { color: var(--color-text-muted); font-size: var(--text-sm); }
+.ex-table thead img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 0.6rem; }
+.ex-tag { color: var(--color-success); font-size: 0.8rem; font-weight: 600; }
+
+@media (max-width: 768px) {
+    .ex-page { padding: 24px 16px; }
+    .ex-book { grid-template-columns: 1fr; }
+    .ex-hero { height: 240px; }
+    .ex-filters__q { grid-column: 1 / -1; }
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Sanctuary | Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/userDashboard.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    <div class="dashboard-shell">
+
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/"><img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids"></a>
+            </div>
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('side'), active: '/dashboard' }) %>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn"><i class="fas fa-moon"></i> <span>Dark Mode</span></button>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dash-topbar" id="dash-topbar">
+                <div class="topbar-left">
+                    <div class="greeting-stack">
+                        <span class="greeting-label" id="timeGreeting">Good day</span>
+                        <h1 class="greeting-name" id="userGreeting"><%= user.name.split(' ')[0] %></h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="account-chip" style="display:flex;align-items:center;gap:10px;">
+                        <div class="account-chip__avatar">
+                            <img src="<%= user.image || 'https://ui-avatars.com/api/?background=c8a96e&color=fff&name=' + encodeURIComponent(user.name) %>" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                        </div>
+                        <div>
+                            <span class="account-chip__label">Signed in as</span>
+                            <strong class="account-chip__name"><%= user.name %></strong>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dash-scroll-area">
+                <div class="stat-ribbon" id="stat-ribbon">
+                    <div class="stat-pill">
+                        <div class="pill-icon"><i class="fas fa-landmark"></i></div>
+                        <div class="pill-data">
+                            <span class="pill-value" id="stat-monuments" data-target="0">0</span>
+                            <span class="pill-label">Sites Explored</span>
+                        </div>
+                    </div>
+                    <div class="stat-pill">
+                        <div class="pill-icon"><i class="fas fa-map-marked-alt"></i></div>
+                        <div class="pill-data">
+                            <span class="pill-value" id="stat-cities" data-target="0">0</span>
+                            <span class="pill-label">Cities Visited</span>
+                        </div>
+                    </div>
+                    <div class="stat-pill">
+                        <div class="pill-icon"><i class="fas fa-route"></i></div>
+                        <div class="pill-data">
+                            <span class="pill-value" id="stat-trips" data-target="0">0</span>
+                            <span class="pill-label">Journeys Taken</span>
+                        </div>
+                    </div>
+                    <div class="stat-pill stat-pill--accent">
+                        <div class="pill-icon"><i class="fas fa-award"></i></div>
+                        <div class="pill-data">
+                            <span class="pill-value pill-value--text" id="stat-level">Explorer</span>
+                            <span class="pill-label">Journey Level</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="next-journey"></div>
+
+                <div class="bento-grid">
+                    <section class="bento-cell bento-actions" id="bento-actions">
+                        <h3 class="bento-title">Quick Actions</h3>
+                        <div class="action-tiles">
+                            <a href="/packages/day" class="action-tile"><div class="tile-icon"><i class="fas fa-sun"></i></div><span class="tile-label">Day Trips</span></a>
+                            <a href="/packages/week" class="action-tile"><div class="tile-icon"><i class="fas fa-calendar-week"></i></div><span class="tile-label">Week Packages</span></a>
+                            <a href="/custom-trip" class="action-tile"><div class="tile-icon"><i class="fas fa-compass"></i></div><span class="tile-label">Build a Trip</span></a>
+                            <a href="/my-bookings" class="action-tile"><div class="tile-icon"><i class="fas fa-suitcase-rolling"></i></div><span class="tile-label">My Journeys</span></a>
+                        </div>
+                    </section>
+
+                    <section class="bento-cell bento-inspire" id="bento-inspire">
+                        <div class="inspire-bg" id="inspire-bg"></div>
+                        <div class="inspire-content">
+                            <span class="inspire-tag">Featured</span>
+                            <h3 class="inspire-title" id="inspire-title">Explore Egypt</h3>
+                            <p class="inspire-text" id="inspire-text"></p>
+                            <a href="/packages/single" class="inspire-cta" id="inspire-cta">Explore <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </section>
+                </div>
+
+                <% if (updates.length) { %>
+                <section class="fav-section" id="updates" aria-labelledby="updates-title">
+                    <div class="fav-section__head">
+                        <h2 class="fav-section__title" id="updates-title"><i class="fas fa-bell" style="color:var(--gold-primary);"></i> Booking Updates</h2>
+                    </div>
+                    <ul class="update-list">
+                        <% updates.forEach(u => { %>
+                        <li><a href="/booking/<%= u.bookingId %>"><%= u.message %></a> <time datetime="<%= u.createdAt.toISOString() %>"><%= u.createdAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) %></time></li>
+                        <% }) %>
+                    </ul>
+                </section>
+                <% } %>
+
+                <section class="fav-section" id="recommended" aria-labelledby="rec-title">
+                    <div class="fav-section__head">
+                        <h2 class="fav-section__title" id="rec-title"><i class="fas fa-wand-magic-sparkles" style="color:var(--gold-primary);"></i> Recommended for You</h2>
+                    </div>
+                    <div class="fav-grid" id="rec-grid"></div>
+                </section>
+
+                <section class="fav-section" id="favourites" aria-labelledby="fav-title">
+                    <div class="fav-section__head">
+                        <h2 class="fav-section__title" id="fav-title"><i class="fas fa-heart" style="color:#e0245e;"></i> My Favourites</h2>
+                        <span class="fav-section__count" id="fav-count"></span>
+                    </div>
+                    <div class="fav-grid" id="fav-grid"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SERVER_DATA = <%- json({ user, recentBooking, totalBookings, recommended, favourites }) %>;
+
+        const total = SERVER_DATA.totalBookings;
+        document.getElementById('stat-monuments').dataset.target = total * 3;
+        document.getElementById('stat-cities').dataset.target = Math.min(total * 2, 12);
+        document.getElementById('stat-trips').dataset.target = total;
+        document.getElementById('stat-level').textContent = total >= 5 ? 'Elite' : total >= 2 ? 'Adventurer' : 'Explorer';
+
+        const recent = SERVER_DATA.recentBooking;
+        if (recent) {
+            document.getElementById('next-journey').outerHTML = `
+                <section class="hero-journey" id="hero-journey">
+                    <div class="next-trip-card">
+                        ${recent.packageId && recent.packageId.image ? `<div class="next-trip-card__bg" style="background-image:url('${recent.packageId.image}')"></div>` : ''}
+                        <div class="next-trip-card__overlay"></div>
+                        <div class="next-trip-card__content">
+                            <span class="next-trip-card__label">Next Journey</span>
+                            <h2 class="next-trip-card__title">${App.escapeHtml(recent.packageName)}</h2>
+                            <p class="next-trip-card__meta"><i class="fas fa-calendar"></i> ${recent.date || App.formatDate(recent.createdAt)}</p>
+                            <p class="next-trip-card__meta"><i class="fas fa-users"></i> ${recent.travelers} Traveler${recent.travelers > 1 ? 's' : ''}</p>
+                            <div class="next-trip-card__actions">
+                                <a href="/booking/${recent._id}" class="btn btn--primary">View Details</a>
+                                <span class="next-trip-card__price">EGP ${App.money(recent.totalPrice)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>`;
+        }
+
+        const featured = SERVER_DATA.recommended.length ? SERVER_DATA.recommended[0].package : null;
+        if (featured) {
+            document.getElementById('inspire-bg').style.backgroundImage = `url('${featured.image}')`;
+            document.getElementById('inspire-title').textContent = featured.name;
+            document.getElementById('inspire-text').textContent = featured.city;
+            document.getElementById('inspire-cta').href = '/packages/' + featured._id;
+        }
+
+        const favGrid = document.getElementById('fav-grid');
+        const favCount = document.getElementById('fav-count');
+        const favCard = (pkg, reason) => `
+            <a class="fav-card" href="/packages/${pkg._id}" data-fav-card="${pkg._id}">
+                <div class="fav-card__img" style="background-image:url('${pkg.image}')">${Fav.button(pkg._id)}</div>
+                <div class="fav-card__body">
+                    ${reason ? `<span class="fav-card__reason">${App.escapeHtml(reason)}</span>` : ''}
+                    <span class="fav-card__name">${App.escapeHtml(pkg.name)}</span>
+                    <span class="fav-card__meta"><i class="fas fa-location-dot"></i> ${App.escapeHtml(pkg.city || 'Egypt')} &middot; ${({ day: 'Day Package', week: 'Week Package', single: 'Single Location' })[pkg.type] || 'Package'}</span>
+                    <span class="fav-card__price">EGP ${App.money(pkg.discountedPrice || pkg.price)}</span>
+                </div>
+            </a>`;
+        function renderFavCount() {
+            const n = favGrid.querySelectorAll('[data-fav-card]').length;
+            favCount.textContent = n ? n + (n === 1 ? ' saved package' : ' saved packages') : '';
+            if (!n) {
+                favGrid.innerHTML = `<div class="fav-empty" style="grid-column:1/-1;"><i class="far fa-heart"></i>No favourites yet. Tap the heart on any package to save it here.<br><a href="/packages/single">Browse packages</a></div>`;
+            }
+        }
+        favGrid.innerHTML = SERVER_DATA.favourites.map(pkg => favCard(pkg)).join('');
+        document.getElementById('rec-grid').innerHTML = SERVER_DATA.recommended.map(r => favCard(r.package, r.reason)).join('');
+        document.getElementById('recommended').hidden = !SERVER_DATA.recommended.length;
+        renderFavCount();
+        // Un-hearting a card here removes it from the list straight away.
+        document.addEventListener('favourites:change', (e) => {
+            if (!e.detail.on) {
+                favGrid.querySelector(`[data-fav-card="${e.detail.id}"]`)?.remove();
+                renderFavCount();
+            }
+        });
+    </script>
+    <script src="/js/global.js"></script>
+    <script src="/js/userDashboard.js"></script>
+</body>
+</html>

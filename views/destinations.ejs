@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations - Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="/css/explore.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <div class="page-shell">
+
+<%- include('partials/sidebar', { active: '/destinations' }) %>
+
+        <div class="page-content">
+            <div class="ex-page">
+                <header class="ex-head">
+                    <h1>Explore <span class="text-gold">Destinations</span></h1>
+                    <p>Pick a place to see its tours, hotels, activities and travel guide.</p>
+                </header>
+
+                <%- include('partials/searchBar', { query: {} }) %>
+
+                <div class="fav-grid">
+                    <% cards.forEach(d => { %>
+                    <a class="fav-card ex-card" href="/destinations/<%= d.slug %>">
+                        <div class="fav-card__img"><img src="<%= d.image || '/images/WebsiteBanner.png' %>" alt="" loading="lazy"></div>
+                        <div class="fav-card__body">
+                            <span class="fav-card__name"><%= d.name %></span>
+                            <p class="ex-clamp"><%= d.description %></p>
+                            <span class="fav-card__meta"><%= d.tours %> tour<%= d.tours === 1 ? '' : 's' %> &middot; <%= d.services %> hotels &amp; activities<% if (d.hasGuide) { %> &middot; <i class="fas fa-book-open"></i> Guide<% } %></span>
+                        </div>
+                    </a>
+                    <% }) %>
+                </div>
+            </div>
+
+<%- include('partials/footer') %>
+        </div>
+    </div>
+
+    <script src="/js/global.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travelers Details — Beyond the Pyramids</title>
+    <meta name="description" content="Enter details for every traveller in your party and choose how you will pay.">
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/userDashboard.css">
+    <link rel="stylesheet" href="/css/travellers.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <div class="dashboard-shell">
+
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/"><img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids"></a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('side'), active: '' }) %>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn">
+                    <i class="fas fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dash-topbar" id="dash-topbar">
+                <div class="topbar-left">
+                    <div class="greeting-stack">
+                        <span class="greeting-label">Your Party</span>
+                        <h1 class="greeting-name">Traveler Details</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="td-scroll-area">
+
+                <div class="td-page-header reveal-up">
+                    <div class="td-page-header__eyebrow">
+                        <span class="td-step-badge"><i class="fas fa-users"></i> Step 1 of 3</span>
+                    </div>
+                    <h2 class="td-page-header__title">Who is travelling?</h2>
+                    <p class="td-page-header__subtitle">We need every traveller's details and an ID or passport photo to organise your trip. Fields marked with an asterisk are required. You will upload your payment screenshot on the next step.</p>
+                    <p style="color:var(--gold-primary);margin-top:0.5rem;">Booking: <strong data-bind="packageName"></strong> — <span data-bind="travelersLine"></span></p>
+                    <div class="td-page-header__rule"></div>
+                </div>
+
+                <div class="td-form-wrap reveal-up">
+                    <form id="travelers-form" class="editorial-section">
+
+                        <div id="travelers-container"></div>
+
+                        <section class="traveller-card td-payment" id="payment-card"></section>
+
+                        <div id="form-error" style="display:none;color:var(--color-danger);margin-bottom:1rem;"></div>
+
+                        <div class="td-actions">
+                            <button type="button" id="back-btn" class="btn-editorial secondary" onclick="window.location.href=BACK_URL">
+                                <i class="fas fa-arrow-left"></i> Go Back
+                            </button>
+                            <button type="submit" id="continue-btn" class="btn-editorial primary">
+                                Continue to Payment <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <footer class="td-footer">
+                    <div class="td-footer__inner">
+                        <div class="td-footer__brand">
+                            <span class="td-footer__logo">Beyond the Pyramids</span>
+                            <p class="td-footer__tagline">Curating the eternal legacy of Egypt since 2012.</p>
+                        </div>
+                        <div class="td-footer__bottom">
+                            <span>&copy; 2026 Beyond the Pyramids. All rights reserved.</span>
+                            <span class="td-footer__credit">Designed for the modern explorer.</span>
+                        </div>
+                    </div>
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SERVER_DATA = <%- json({ user, booking, paymentMethods, settings }) %>;
+        const booking = SERVER_DATA.booking;
+        const user = SERVER_DATA.user;
+        const esc = App.escapeHtml;
+        const BACK_URL = booking.packageId ? '/packages/' + booking.packageId._id
+            : booking.serviceId ? '/services/' + booking.serviceId : '/custom-trip' + (booking.itineraryId ? '?plan=' + booking.itineraryId : '');
+        const depositOn = SERVER_DATA.settings.depositEnabled !== false;
+
+        window.TD = {
+            draftId: booking._id,
+            travelers: booking.travelers,
+            totalPrice: booking.totalPrice || 0,
+            depositPercent: depositOn ? SERVER_DATA.settings.depositPercent : 0,
+        };
+
+        App.bind({ packageName: booking.packageName, travelersLine: `${booking.travelers} Traveler${booking.travelers > 1 ? 's' : ''}` });
+
+        const travellerCard = (i) => `
+            <section class="traveller-card">
+                <header class="traveller-card__head">
+                    <span class="traveller-card__num">${i + 1}</span>
+                    <h3>${i === 0 ? 'Traveller 1 (you, the lead)' : 'Traveller ' + (i + 1)}</h3>
+                </header>
+                <div class="td-grid">
+                    <div class="td-field">
+                        <label for="name_${i}">Full name <span class="req">*</span></label>
+                        <input type="text" id="name_${i}" required value="${i === 0 ? esc(user.name) : ''}" placeholder="As on the ID / passport" autocomplete="off">
+                        <span class="traveller-error" id="name_error_${i}"></span>
+                    </div>
+                    <div class="td-field">
+                        <label for="phone_${i}">Phone <span class="req">*</span></label>
+                        <input type="tel" id="phone_${i}" required value="${i === 0 ? esc(user.phone || '') : ''}" placeholder="+20 100 000 0000" inputmode="tel">
+                        <span class="traveller-error" id="phone_error_${i}"></span>
+                    </div>
+                    <div class="td-field">
+                        <label for="gender_${i}">Gender <span class="req">*</span></label>
+                        <select id="gender_${i}" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                        <span class="traveller-error" id="gender_error_${i}"></span>
+                    </div>
+                    <div class="td-field">
+                        <label for="idNumber_${i}">ID / passport number <span class="req">*</span></label>
+                        <input type="text" id="idNumber_${i}" required placeholder="e.g. A12345678" autocomplete="off">
+                        <span class="traveller-error" id="idNumber_error_${i}"></span>
+                    </div>
+                    <div class="td-field td-field--full">
+                        <label>ID / passport photo <span class="req">*</span> <span class="td-field__hint">(JPG, PNG or WebP)</span></label>
+                        <div class="td-upload">
+                            <input type="hidden" id="idPhoto_${i}">
+                            <input type="file" id="idPhotoFile_${i}" accept="image/jpeg,image/png,image/webp" hidden>
+                            <button type="button" class="td-upload__btn" data-i="${i}"><i class="fas fa-camera" aria-hidden="true"></i> <span>Choose photo</span></button>
+                            <div class="td-upload__preview" id="idPhotoPreview_${i}" hidden>
+                                <img alt="ID preview" src="">
+                                <button type="button" class="td-upload__remove" data-i="${i}" aria-label="Remove photo">&times;</button>
+                            </div>
+                            <span class="td-upload__status" id="idPhotoStatus_${i}"></span>
+                        </div>
+                        <span class="traveller-error" id="idPhoto_error_${i}"></span>
+                    </div>
+                    <div class="td-field">
+                        <label for="emgName_${i}">Emergency contact name <span class="req">*</span></label>
+                        <input type="text" id="emgName_${i}" required placeholder="Relative or friend" autocomplete="off">
+                        <span class="traveller-error" id="emergencyName_error_${i}"></span>
+                    </div>
+                    <div class="td-field">
+                        <label for="emgPhone_${i}">Emergency contact phone <span class="req">*</span></label>
+                        <input type="tel" id="emgPhone_${i}" required placeholder="+20 100 000 0000" inputmode="tel">
+                        <span class="traveller-error" id="emergencyPhone_error_${i}"></span>
+                    </div>
+                    <div class="td-field td-field--full">
+                        <label for="disease_${i}">Known medical conditions or allergies</label>
+                        <textarea id="disease_${i}" rows="2" placeholder="Optional"></textarea>
+                    </div>
+                </div>
+            </section>`;
+        let cards = '';
+        for (let i = 0; i < booking.travelers; i++) cards += travellerCard(i);
+        document.getElementById('travelers-container').innerHTML = cards;
+
+        const methods = SERVER_DATA.paymentMethods;
+        const methodIcon = { instapay: 'fa-bolt', 'vodafone-cash': 'fa-mobile-screen-button' };
+        const methodName = { instapay: 'InstaPay', 'vodafone-cash': 'Vodafone Cash' };
+        document.getElementById('payment-card').innerHTML = `
+            <header class="traveller-card__head">
+                <span class="traveller-card__num"><i class="fas fa-wallet" aria-hidden="true"></i></span>
+                <h3>Payment</h3>
+            </header>
+            <div class="td-pay-block">
+                <p class="td-pay-label">How will you pay? <span class="req">*</span></p>
+                ${methods.length ? `<div class="td-choice">${methods.map(m => `
+                    <label class="td-choice__opt">
+                        <input type="radio" name="paymentMethod" value="${m.id}"${methods.length === 1 ? ' checked' : ''}>
+                        <span><i class="fas ${methodIcon[m.id]}" aria-hidden="true"></i> ${methodName[m.id]}</span>
+                    </label>`).join('')}</div>`
+                : '<p class="td-pay-unavailable"><i class="fas fa-circle-info"></i> No payment method is available right now. Please contact us to book.</p>'}
+                <span class="traveller-error" id="paymentMethod_error"></span>
+            </div>
+            <div class="td-pay-block">
+                <p class="td-pay-label">How much will you pay now? <span class="req">*</span></p>
+                <div class="td-choice">
+                    ${depositOn ? `<label class="td-choice__opt"><input type="radio" name="paymentPlan" value="deposit"><span>Deposit (${SERVER_DATA.settings.depositPercent}%) <small id="depositAmt"></small></span></label>` : ''}
+                    <label class="td-choice__opt"><input type="radio" name="paymentPlan" value="full"${depositOn ? '' : ' checked'}><span>Pay in full <small id="fullAmt"></small></span></label>
+                </div>
+                <span class="traveller-error" id="paymentPlan_error"></span>
+            </div>`;
+        if (!methods.length) document.getElementById('continue-btn').disabled = true;
+    </script>
+    <script src="/js/global.js"></script>
+    <script src="/js/travellers.js"></script>
+</body>
+
+</html>

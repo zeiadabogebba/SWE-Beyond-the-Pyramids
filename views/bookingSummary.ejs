@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Summary - Beyond the Pyramids</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/userDashboard.css">
+    <link rel="stylesheet" href="/css/bookingSummary.css?v=2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <div class="dashboard-shell">
+
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/"><img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids"></a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('side'), active: '' }) %>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn">
+                    <i class="fas fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dash-topbar" id="dash-topbar">
+                <div class="topbar-left">
+                    <div class="greeting-stack">
+                        <span class="greeting-label">Review Your Journey</span>
+                        <h1 class="greeting-name">Booking Summary</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content editorial-page">
+                <div class="itinerary-document reveal-up">
+                    <div class="itinerary-header">
+                        <h2>Your Journey Itinerary</h2>
+                        <div class="itinerary-meta">
+                            <span class="meta-label">Booking Reference</span>
+                            <span class="ref-value" data-bind="bookingNumber"></span>
+                            <span class="status-badge pending" id="summary-status">Draft</span>
+                        </div>
+                    </div>
+
+                    <div class="itinerary-body">
+                        <div class="itinerary-main">
+                            <div class="editorial-section">
+                                <h3>Travelers</h3>
+                                <div class="editorial-grid">
+                                    <div class="editorial-field">
+                                        <span class="field-label">Lead Traveller</span>
+                                        <span class="field-value"><%= user.name %></span>
+                                    </div>
+                                    <div class="editorial-field">
+                                        <span class="field-label">Total Travelers</span>
+                                        <span class="field-value" data-bind="travelers"></span>
+                                    </div>
+                                </div>
+                                <ul class="summary-travellers" id="summary-travellers"></ul>
+                            </div>
+
+                            <div class="editorial-section" id="payment-choice-section" hidden>
+                                <h3>Payment</h3>
+                                <div class="editorial-grid">
+                                    <div class="editorial-field">
+                                        <span class="field-label">Method</span>
+                                        <span class="field-value" data-bind="methodText"></span>
+                                    </div>
+                                    <div class="editorial-field">
+                                        <span class="field-label">Plan</span>
+                                        <span class="field-value" data-bind="planText"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="editorial-section">
+                                <h3>Trip Specifications</h3>
+                                <div class="editorial-grid">
+                                    <div class="editorial-field">
+                                        <span class="field-label">Package</span>
+                                        <span class="field-value" data-bind="packageName"></span>
+                                    </div>
+                                    <div class="editorial-field">
+                                        <span class="field-label">Travel Date</span>
+                                        <span class="field-value" data-bind="date"></span>
+                                    </div>
+                                    <div class="editorial-field">
+                                        <span class="field-label">Tier</span>
+                                        <span class="field-value" style="text-transform:capitalize;" data-bind="tier"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="editorial-section">
+                                <h3>Booking Policy</h3>
+                                <ul class="editorial-list" id="policy-list"></ul>
+                            </div>
+
+                            <div class="editorial-section">
+                                <h3>Cancellation Policy</h3>
+                                <ul class="editorial-list">
+                                    <li><i class="fas fa-check"></i> Free cancellation up to 48 hours before the trip</li>
+                                    <li><i class="fas fa-exclamation"></i> 50% refund for cancellations within 48 hours</li>
+                                    <li><i class="fas fa-xmark"></i> No refund for no-show</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <aside class="itinerary-sidebar">
+                            <div class="editorial-section">
+                                <h3>Investment</h3>
+                                <div class="editorial-price">
+                                    <div class="price-row">
+                                        <span>Base Price</span>
+                                        <span data-bind="basePrice"></span>
+                                    </div>
+                                    <div class="price-row">
+                                        <span>Travelers</span>
+                                        <span data-bind="travelersTimes"></span>
+                                    </div>
+                                    <div class="price-row" id="promo-line" style="color:var(--color-success);" hidden>
+                                        <span data-bind="promoLabel"></span>
+                                        <span data-bind="promoAmount"></span>
+                                    </div>
+                                    <div class="price-row price-row--total">
+                                        <strong>Total</strong>
+                                        <strong style="color:var(--gold-primary);font-size:1.3rem;" data-bind="totalPrice"></strong>
+                                    </div>
+                                    <div id="deposit-lines" hidden>
+                                        <div class="price-row" style="border-top:1px dashed var(--color-border);padding-top:0.5rem;margin-top:0.25rem;">
+                                            <span>Deposit due now</span>
+                                            <strong style="color:var(--gold-primary);" data-bind="depositText"></strong>
+                                        </div>
+                                        <div class="price-row">
+                                            <span>Balance later</span>
+                                            <span data-bind="balanceText"></span>
+                                        </div>
+                                    </div>
+                                    <div class="price-row" id="currency-row" style="border-top:1px dashed var(--color-border);padding-top:0.5rem;margin-top:0.25rem;font-size:1rem;color:var(--color-text-muted);opacity:0;transition:opacity 0.3s;">
+                                        <span><i class="fas fa-coins"></i> Approx.</span>
+                                        <span id="currency-values">Loading…</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="editorial-section payment-info-section">
+                                <h3>Where to Pay</h3>
+                                <div id="payment-methods"></div>
+                                <p class="payment-info-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Transfer <strong id="amount-due"></strong> to the account above, then upload the screenshot of the transfer below. We confirm your booking once we have checked it.</p>
+                            </div>
+
+                            <div class="editorial-section promo-section">
+                                <h3>Promo Code</h3>
+                                <div id="promo-box"></div>
+                                <div id="promo-error" class="promo-error"></div>
+                            </div>
+
+                            <div class="editorial-section screenshot-section">
+                                <h3>Payment Screenshot</h3>
+                                <div class="screenshot-upload">
+                                    <input type="file" id="screenshot-file" accept="image/jpeg,image/png,image/webp" hidden>
+                                    <button type="button" class="screenshot-upload__btn" id="screenshot-upload-btn">
+                                        <i class="fas fa-camera" aria-hidden="true"></i> <span id="screenshot-btn-label">Upload screenshot</span>
+                                    </button>
+                                    <div class="screenshot-preview" id="screenshot-preview" hidden>
+                                        <img id="screenshot-preview-img" src="" alt="Payment screenshot">
+                                    </div>
+                                    <span class="screenshot-status" id="screenshot-status"></span>
+                                </div>
+                                <div id="screenshot-error" class="promo-error"></div>
+                            </div>
+
+                            <div class="concierge-action">
+                                <div id="payment-error" style="display:none;color:var(--color-danger);margin-bottom:1rem;text-align:center;"></div>
+                                <button id="payment-booking" class="btn-editorial primary" disabled>Confirm Booking</button>
+                                <p class="confirm-hint" id="confirm-hint">Upload your payment screenshot to confirm.</p>
+                                <button id="cancel-booking-btn" class="btn-editorial cancel" type="button">Cancel Booking</button>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="main-footer reveal-up">
+                <div class="container footer-grid">
+                    <div class="footer-brand">
+                        <h3 class="footer-logo">Beyond the Pyramids</h3>
+                        <p>Curating the eternal legacy of Egypt since 2012.</p>
+                    </div>
+                    <nav class="footer-nav">
+                        <div class="footer-group"><h4>Explore</h4><ul><li><a href="/destinations">Destinations</a></li><li><a href="/#packages">Tour Packages</a></li><li><a href="/custom-trip">Custom Trips</a></li></ul></div>
+                        <div class="footer-group"><h4>Company</h4><ul><li><a href="/about">Our Story</a></li><li><a href="/faq">Common Questions</a></li></ul></div>
+                        <div class="footer-group"><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li></ul></div>
+                    </nav>
+                </div>
+                <div class="footer-bottom container">
+                    <p>&copy; 2026 Beyond the Pyramids. All rights reserved.</p>
+                    <div class="credit">Designed for the modern explorer.</div>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        const SERVER_DATA = <%- json({ user, booking, paymentMethods }) %>;
+        const booking = SERVER_DATA.booking;
+        const DRAFT_ID = booking._id;
+        const esc = App.escapeHtml;
+        const egp = (n) => 'EGP ' + App.money(n);
+        const METHOD_NAME = { instapay: 'InstaPay', 'vodafone-cash': 'Vodafone Cash' };
+        const METHOD_ICON = { instapay: 'fa-wallet', 'vodafone-cash': 'fa-mobile-screen-button' };
+        const deposit = booking.paymentPlan === 'deposit';
+        const dueNow = deposit ? booking.depositAmount : booking.totalPrice;
+        const base = booking.basePrice || Math.round(booking.totalPrice / booking.travelers);
+
+        App.bind({
+            bookingNumber: booking.bookingNumber,
+            travelers: booking.travelers,
+            packageName: booking.packageName,
+            date: booking.date,
+            tier: booking.tier,
+            basePrice: egp(base),
+            travelersTimes: '× ' + booking.travelers,
+            totalPrice: egp(booking.totalPrice),
+            methodText: METHOD_NAME[booking.paymentMethod] || 'N/A',
+            planText: deposit ? `Deposit (${booking.depositPercent}%)` : (booking.paymentPlan === 'full' ? 'Pay in full' : 'N/A'),
+            depositText: egp(booking.depositAmount),
+            balanceText: egp(booking.totalPrice - booking.depositAmount),
+            promoLabel: `Promo ${booking.promoCode} (${booking.promoDiscount}% off)`,
+            promoAmount: '−' + egp(Math.round(base * booking.travelers - booking.totalPrice)),
+        });
+        document.getElementById('summary-status').textContent = 'Awaiting payment';
+        document.getElementById('payment-choice-section').hidden = !(booking.paymentMethod || booking.paymentPlan);
+        document.getElementById('deposit-lines').hidden = !deposit;
+        document.getElementById('promo-line').hidden = !(booking.promoCode && booking.promoDiscount);
+        document.getElementById('amount-due').textContent = egp(dueNow);
+
+        document.getElementById('summary-travellers').innerHTML = (booking.travellerDetails || []).map((t, i) => `
+            <li>
+                <span class="summary-travellers__idx">${i + 1}</span>
+                <span class="summary-travellers__body">
+                    <strong>${esc(t.name)}</strong>
+                    <span>${esc(t.gender)}${t.gender && t.phone ? ' · ' : ''}${esc(t.phone)}</span>
+                    ${t.idPhoto ? `<a href="${esc(t.idPhoto)}" target="_blank" rel="noopener"><i class="fas fa-id-card"></i> ID photo</a>` : ''}
+                </span>
+            </li>`).join('');
+
+        document.getElementById('policy-list').innerHTML = deposit ? `
+            <li><i class="fas fa-check"></i> You pay a ${booking.depositPercent}% deposit now to hold your booking.</li>
+            <li><i class="fas fa-check"></i> The balance is paid later; you upload a second screenshot from your booking page.</li>
+            <li><i class="fas fa-exclamation"></i> Bookings with an unpaid balance close to the trip date may be cancelled.</li>
+            <li><i class="fas fa-exclamation"></i> Your booking is confirmed only after we verify the transfer.</li>` : `
+            <li><i class="fas fa-check"></i> You pay the full amount now.</li>
+            <li><i class="fas fa-exclamation"></i> Your booking is confirmed only after we verify the transfer.</li>`;
+
+        document.getElementById('payment-methods').innerHTML = SERVER_DATA.paymentMethods.length
+            ? SERVER_DATA.paymentMethods.map(m => `
+                <div class="payment-method-row">
+                    <span class="payment-method-row__label"><i class="fas ${METHOD_ICON[m.id]}"></i> ${METHOD_NAME[m.id]}</span>
+                    <span class="payment-method-row__value">
+                        <span dir="ltr">${esc(m.number)}</span>
+                        <button type="button" class="copy-number-btn" data-copy="${esc(m.number)}" title="Copy number" aria-label="Copy number"><i class="fas fa-copy"></i></button>
+                    </span>
+                </div>`).join('')
+            : '<div class="payment-method-row payment-method-row--soon"><span class="payment-method-row__value">Payment details will be available soon.</span></div>';
+
+        document.getElementById('promo-box').innerHTML = booking.promoCode ? `
+            <div class="promo-applied">
+                <span><i class="fas fa-tag"></i> <strong>${esc(booking.promoCode)}</strong> ${booking.promoDiscount}% off applied</span>
+                <button type="button" id="promo-remove-btn" class="promo-remove-btn">Remove</button>
+            </div>` : `
+            <div class="promo-form">
+                <input type="text" id="promo-input" placeholder="Enter code" autocomplete="off" style="text-transform:uppercase;">
+                <button type="button" id="promo-apply-btn" class="btn-editorial promo-apply-btn">Apply</button>
+            </div>`;
+
+        function showScreenshot(url) {
+            document.getElementById('screenshot-preview-img').src = url;
+            document.getElementById('screenshot-preview').hidden = false;
+            document.getElementById('screenshot-btn-label').textContent = 'Replace screenshot';
+            document.getElementById('payment-booking').disabled = false;
+            document.getElementById('confirm-hint').hidden = true;
+        }
+        if (booking.paymentScreenshot) showScreenshot(booking.paymentScreenshot);
+
+        document.getElementById('payment-booking').addEventListener('click', async () => {
+            const payBtn = document.getElementById('payment-booking');
+            const errDiv = document.getElementById('payment-error');
+            payBtn.textContent = 'Processing...';
+            payBtn.disabled = true;
+            try {
+                const res = await fetch('/api/bookings/draft/' + DRAFT_ID + '/confirm', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Could not confirm the booking.');
+                window.location.href = '/booking/' + data.data.booking._id;
+            } catch (err) {
+                errDiv.style.display = 'block';
+                errDiv.textContent = err.message;
+                payBtn.textContent = 'Confirm Booking';
+                payBtn.disabled = false;
+            }
+        });
+
+        document.querySelectorAll('.copy-number-btn').forEach((el) => el.addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            try {
+                await navigator.clipboard.writeText(btn.dataset.copy);
+                const icon = btn.querySelector('i');
+                icon.className = 'fas fa-check';
+                setTimeout(() => { icon.className = 'fas fa-copy'; }, 1500);
+            } catch (err) {}
+        }));
+
+        document.getElementById('screenshot-upload-btn').addEventListener('click', () => {
+            document.getElementById('screenshot-file').click();
+        });
+
+        document.getElementById('screenshot-file').addEventListener('change', async function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            const status = document.getElementById('screenshot-status');
+            const errDiv = document.getElementById('screenshot-error');
+            const btn = document.getElementById('screenshot-upload-btn');
+            errDiv.textContent = '';
+            status.textContent = 'Uploading...';
+            btn.disabled = true;
+
+            try {
+                const fd = new FormData();
+                fd.append('screenshot', file);
+                const res = await fetch('/api/bookings/draft/' + DRAFT_ID + '/payment-screenshot', {
+                    method: 'POST', credentials: 'include', body: fd,
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Upload failed. Please try again.');
+                showScreenshot(data.data.url);
+                status.textContent = '';
+            } catch (err) {
+                status.textContent = '';
+                errDiv.textContent = err.message;
+            } finally {
+                btn.disabled = false;
+                this.value = '';
+            }
+        });
+
+        async function sendPromo(code, btn, idleLabel, busyLabel) {
+            const errDiv = document.getElementById('promo-error');
+            errDiv.textContent = '';
+            btn.textContent = busyLabel;
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/bookings/draft/' + DRAFT_ID + '/promo', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Could not update the promo code.');
+                window.location.reload();
+            } catch (err) {
+                errDiv.textContent = err.message;
+                btn.textContent = idleLabel;
+                btn.disabled = false;
+            }
+        }
+
+        document.getElementById('promo-apply-btn')?.addEventListener('click', (e) => {
+            const code = document.getElementById('promo-input').value.trim();
+            if (!code) { document.getElementById('promo-error').textContent = 'Enter a promo code.'; return; }
+            sendPromo(code, e.currentTarget, 'Apply', 'Applying...');
+        });
+
+        document.getElementById('promo-remove-btn')?.addEventListener('click', (e) => {
+            sendPromo('', e.currentTarget, 'Remove', 'Removing...');
+        });
+
+        document.getElementById('cancel-booking-btn').addEventListener('click', async () => {
+            if (!confirm('Cancel this booking? It has not been confirmed yet.')) return;
+            const cancelBtn = document.getElementById('cancel-booking-btn');
+            const errDiv = document.getElementById('payment-error');
+            cancelBtn.textContent = 'Cancelling...';
+            cancelBtn.disabled = true;
+            try {
+                const res = await fetch('/api/bookings/' + DRAFT_ID + '/cancel', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reason: 'Cancelled by user before payment' }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Could not cancel the booking.');
+                window.location.href = '/my-bookings';
+            } catch (err) {
+                errDiv.style.display = 'block';
+                errDiv.textContent = err.message;
+                cancelBtn.textContent = 'Cancel Booking';
+                cancelBtn.disabled = false;
+            }
+        });
+
+    </script>
+    <script>
+        (async function loadCurrencyConversion() {
+            const totalEGP = SERVER_DATA.booking ? SERVER_DATA.booking.totalPrice : 0;
+            try {
+                const res = await fetch('/api/external/currency?amount=' + totalEGP + '&from=EGP');
+                const data = await res.json();
+                if (!res.ok || data.status !== 'success') return;
+                const d = data.data;
+                const row = document.getElementById('currency-row');
+                const val = document.getElementById('currency-values');
+                if (row && val) {
+                    val.textContent = '$' + d.USD.toLocaleString() + ' · €' + d.EUR.toLocaleString() + ' · £' + d.GBP.toLocaleString();
+                    row.style.opacity = '1';
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script src="/js/lightbox.js"></script>
+    <script src="/js/global.js"></script>
+    <script src="/js/bookingSummary.js"></script>
+</body>
+
+</html>

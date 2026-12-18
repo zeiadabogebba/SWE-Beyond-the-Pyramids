@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= guide.name %> Travel Guide - Beyond the Pyramids</title>
+    <meta name="description" content="Destination guides for Egypt: what to see, how to get around, what to eat and local tips.">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="/css/public.css">
+    <link rel="stylesheet" href="/css/cityGuide.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+
+<body class="info-page">
+    <div class="noise-overlay"></div>
+
+    <nav class="navbar" id="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="/"><img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids Logo"></a>
+            </div>
+            <ul class="nav-menu">
+                <%- include('partials/menuTop', { items: menuFor('top') }) %>
+            </ul>
+            <div class="nav-actions">
+                <a href="/search" class="theme-toggle" aria-label="Search and compare" title="Search and compare"><i class="fas fa-magnifying-glass"></i></a>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                    <i class="fas fa-sun sun-icon"></i>
+                    <i class="fas fa-moon moon-icon"></i>
+                </button>
+                <div class="nav-buttons">
+                    <% if (user) { %>
+                    <a href="/dashboard" class="btn btn--outline"><i class="fas fa-user"></i> <%= user.name.split(' ')[0] %></a>
+                    <a href="#" id="logout-btn" class="btn btn--primary">Logout</a>
+                    <% } else { %>
+                    <a href="/login" class="btn btn--outline">Log In</a>
+                    <a href="/register" class="btn btn--primary">Sign Up</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="guide-reader" id="guide-reader"></main>
+
+    <footer class="main-footer reveal-up">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <h3 class="footer-logo">Beyond the Pyramids</h3>
+                <p>Curating the eternal legacy of Egypt since 2012.</p>
+            </div>
+            <nav class="footer-nav">
+                <div class="footer-group">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="/destinations">Destinations</a></li>
+                        <li><a href="/#packages">Tour Packages</a></li>
+                        <li><a href="/custom-trip">Custom Trips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-group">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="/about">Our Story</a></li>
+                        <li><a href="/faq">Common Questions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-group">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="/terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom container">
+            <p>&copy; 2026 Beyond the Pyramids. All rights reserved.</p>
+            <div class="credit">Designed for the modern explorer.</div>
+        </div>
+    </footer>
+
+    <script>
+    </script>
+    <script src="/js/global.js"></script>
+    <script>window.GUIDE_DATA = <%- json({ guide, pageCount, essentials, others, packages }) %>;</script>
+    <script src="/js/cityGuide.js"></script>
+</body>
+
+</html>

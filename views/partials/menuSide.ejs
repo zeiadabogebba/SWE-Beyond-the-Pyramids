@@ -1,0 +1,8 @@
+<%# Nested sidebar menu. Headings without a link become groups; the rest are links that may hold a nested list. -%>
+<% const links = items.filter(i => i.url), groups = items.filter(i => !i.url); -%>
+<% if (links.length) { %><ul>
+<% links.forEach(i => { %><li<% if (i.url === active) { %> class="active"<% } %>><a href="<%= i.url %>"><% if (i.icon) { %><i class="<%= i.icon %>"></i> <% } %><span><%= i.name %></span></a><% if (i.children.length) { %><div class="menu-nested"><%- include('menuSide', { items: i.children, active }) %></div><% } %></li>
+<% }) %></ul><% } %>
+<% groups.forEach(g => { %><div class="nav-group"><span class="group-label"><%= g.name %></span>
+<%- include('menuSide', { items: g.children, active }) %></div>
+<% }) %>

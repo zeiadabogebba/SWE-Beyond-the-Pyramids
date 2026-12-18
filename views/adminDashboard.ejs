@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link rel="stylesheet" href="/css/adminDashboard.css">
+</head>
+<body>
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <h2>Agency Admin</h2>
+                <button id="admin-theme-toggle" class="admin-theme-btn" title="Switch to Light Mode">
+                    <span id="theme-icon-sun"  class="material-symbols-rounded">light_mode</span>
+                    <span id="theme-icon-moon" class="material-symbols-rounded" style="display:none">dark_mode</span>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('admin'), active: '/admin' }) %>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="account-chip account-chip--sidebar">
+                    <div class="account-chip__avatar">
+                        <% if (user.image) { %><img src="<%= user.image %>" alt="<%= user.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"><% } else { %><i class="fas fa-user-circle" style="font-size:1.4rem;color:var(--gold-primary);"></i><% } %>
+                    </div>
+                    <div>
+                        <span class="account-chip__label">Signed in as</span>
+                        <strong class="account-chip__name"><%= user.name %></strong>
+                    </div>
+                </div>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1>Dashboard Overview</h1>
+                    <p>Welcome back, <strong id="admin-display-name"><%= user.name %></strong></p>
+                </div>
+                <div class="top-bar-right" style="display:flex;align-items:center;gap:16px;">
+                    <div class="system-health">
+                        <span class="status-dot"></span> System Status: <strong id="health-text">Operational</strong>
+                    </div>
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Users</h3>
+                        <p class="stat-number" id="stat-users"><%= stats.totalUsers %></p>
+                    </div>
+                    <span class="trend up">Active Tourists</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Bookings</h3>
+                        <p class="stat-number" id="stat-bookings"><%= stats.totalBookings %></p>
+                    </div>
+                    <span class="trend up">Confirmed</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Revenue</h3>
+                        <p class="stat-number" id="stat-revenue">EGP <%= stats.totalRevenue ? stats.totalRevenue.toLocaleString() : '0' %></p>
+                    </div>
+                    <span class="trend up">From paid bookings</span>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Open Tickets</h3>
+                        <p class="stat-number" id="stat-tickets"><%= stats.openTickets %></p>
+                    </div>
+                    <span class="trend <%= stats.openTickets > 5 ? 'down' : 'up' %>">Support Queue</span>
+                </div>
+            </section>
+
+            <div class="dashboard-row">
+                <section class="card popular-packages">
+                    <h2>Active Packages</h2>
+                    <ul class="data-list">
+                        <li><span>Total Active</span> <strong><%= stats.activePackages %></strong></li>
+                        <li><span>Total Reviews</span> <strong><%= stats.totalReviews %></strong></li>
+                        <li><span>Cancelled Bookings</span> <strong><%= stats.cancelledBookings || 0 %></strong></li>
+                    </ul>
+                    <div style="margin-top:16px;">
+                        <a href="/admin/packages" class="btn btn--outline btn--small">Manage Packages</a>
+                    </div>
+                </section>
+
+                <section class="card recent-activity">
+                    <h2>Recent Bookings</h2>
+                    <table class="activity-table">
+                        <thead>
+                            <tr><th>Guest</th><th>Package</th><th>Amount</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <% recentBookings.forEach(booking => { %>
+                            <tr>
+                                <td><%= booking.userId ? booking.userId.name : booking.userEmail %></td>
+                                <td><%= booking.packageName %></td>
+                                <td>EGP <%= booking.totalPrice ? booking.totalPrice.toLocaleString() : '-' %></td>
+                                <td><span class="status-badge status-<%= booking.status %>" data-status="<%= booking.status %>" data-date="<%= booking.date || '' %>"><%= booking.status %></span></td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                    <div style="margin-top:16px;">
+                        <a href="/admin/bookings" class="btn btn--outline btn--small">View All Bookings</a>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SERVER_DATA = {
+            user: <%- json(user) %>,
+            stats: <%- json(stats) %>,
+            recentBookings: <%- json(recentBookings) %>
+        };
+        window.SERVER_USER = SERVER_DATA.user;
+
+        function computeStatus(dbStatus, dateStr) {
+            if (dbStatus === 'cancelled') return 'cancelled';
+            if (!dateStr || dateStr.includes(' to ')) return dbStatus;
+            const today = new Date(); today.setHours(0,0,0,0);
+            const d = new Date(dateStr); d.setHours(0,0,0,0);
+            if (isNaN(d)) return dbStatus;
+            if (today < d)  return 'confirmed';
+            if (today.getTime() === d.getTime()) return 'checked-in';
+            return 'checked-out';
+        }
+
+        document.querySelectorAll('.status-badge[data-status]').forEach(badge => {
+            const computed = computeStatus(badge.dataset.status, badge.dataset.date || '');
+            badge.textContent = computed.replace('-', ' ');
+            badge.className = 'status-badge status-' + computed;
+        });
+    </script>
+    <script src="/js/global.js"></script>
+    <script src="/js/admin-theme.js"></script>
+    <script src="/js/adminDashboard.js"></script>
+</body>
+</html>

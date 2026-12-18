@@ -1,0 +1,17 @@
+<article class="fav-card ex-card">
+    <div class="fav-card__img">
+        <img src="<%= item.image %>" alt="" loading="lazy">
+        <% if (item.packageId) { %>
+        <button type="button" class="fav-btn" data-fav-id="<%= item.packageId %>" aria-pressed="false" aria-label="Add to favourites" title="Add to favourites"><i class="far fa-heart" aria-hidden="true"></i></button>
+        <% } %>
+    </div>
+    <div class="fav-card__body">
+        <span class="fav-card__reason"><%= item.typeLabel %></span>
+        <a class="fav-card__name" href="<%= item.url %>"><%= item.name %></a>
+        <span class="fav-card__meta"><i class="fas fa-location-dot"></i> <%= item.city %><% if (item.duration) { %> &middot; <%= item.duration %><% } %><% if (item.type === 'hotel' && item.hotel) { %> &middot; <%= item.hotel %><% } %><% if (item.rating) { %> &middot; <i class="fas fa-star"></i> <%= item.rating %><% } %></span>
+        <span class="fav-card__price">EGP <%= item.price.toLocaleString('en-US') %> <small><%= item.priceUnit %></small></span>
+        <% if (locals.compare) { %>
+        <label class="ex-compare-toggle"><input type="checkbox" data-compare="<%= item.key %>" data-name="<%= item.name %>"> Compare</label>
+        <% } %>
+    </div>
+</article>

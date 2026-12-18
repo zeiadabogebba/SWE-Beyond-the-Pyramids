@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Trip Builder - Beyond the Pyramids</title>
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/customTrip.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <div class="page-shell">
+
+        <aside class="page-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/"><img src="/images/WebsiteLogo.png" alt="Beyond the Pyramids"></a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('side'), active: '/custom-trip' }) %>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn">
+                    <i class="fas fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+            </div>
+        </aside>
+
+        <div class="page-content">
+
+            <div class="page-title reveal-up">
+                <h1 class="hero-title">Custom <span class="text-gold">Trip Builder</span></h1>
+                <p class="hero-description">Design your perfect Egyptian adventure step by step</p>
+                <div class="account-chip" style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+                    <div class="account-chip__avatar"><i class="fas fa-user"></i></div>
+                    <div>
+                        <span class="account-chip__label">Signed in as</span>
+                        <strong class="account-chip__name"><%= user.name %></strong>
+                    </div>
+                </div>
+            </div>
+
+            <% if (plans.length) { %>
+            <section class="container saved-plans" id="saved-plans" aria-labelledby="saved-plans-title">
+                <h2 id="saved-plans-title">My Saved Plans</h2>
+                <div class="saved-plans__list">
+                    <% plans.forEach(p => { %>
+                    <article class="saved-plan<% if (plan && p.id === String(plan._id)) { %> saved-plan--open<% } %>">
+                        <strong><%= p.title %></strong>
+                        <span><%= p.places %></span>
+                        <span><%= p.dates %></span>
+                        <% if (p.booked) { %><span class="saved-plan__booked"><i class="fas fa-check-circle"></i> Booked</span><% } %>
+                        <div class="saved-plan__actions">
+                            <a href="/custom-trip?plan=<%= p.id %>">Open</a>
+                            <button type="button" data-delete-plan="<%= p.id %>">Delete</button>
+                        </div>
+                    </article>
+                    <% }) %>
+                </div>
+                <% if (plan) { %><a class="saved-plans__new" href="/custom-trip"><i class="fas fa-plus"></i> Start a new plan</a><% } %>
+            </section>
+            <% } %>
+
+            <div class="container reveal-up">
+                <div class="stepper">
+                    <div class="stepper-step active">1. Destinations</div>
+                    <div class="stepper-step">2. Dates</div>
+                    <div class="stepper-step">3. Itinerary</div>
+                    <div class="stepper-step">4. Accommodation</div>
+                    <div class="stepper-step">5. Travelers</div>
+                    <div class="stepper-step">6. Review</div>
+                </div>
+            </div>
+
+            <div class="builder-layout">
+
+                <div class="wizard-panel">
+
+                    <div class="wizard-step active" id="step-0">
+                        <div class="step-card">
+                            <h2>Choose Your Destinations</h2>
+                            <p>Select 1 to 5 Egyptian locations to visit</p><br>
+                            <div class="dest-grid" id="dest-grid"></div>
+                            <p id="dest-counter">0 of 5 selected (min 1)</p>
+                            <div class="error-msg" id="dest-error"></div>
+                        </div>
+                        <div class="step-nav">
+                            <span></span>
+                            <button onclick="nextStep()">Continue &rarr;</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-1">
+                        <div class="step-card">
+                            <h2>Select Trip Dates</h2>
+                            <p>Maximum trip duration is 14 days</p><br>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="trip-start">Start Date</label>
+                                    <input type="date" id="trip-start">
+                                </div>
+                                <div class="form-group">
+                                    <label for="trip-end">End Date</label>
+                                    <input type="date" id="trip-end">
+                                </div>
+                                <div class="form-group">
+                                    <label>Duration</label>
+                                    <div id="duration-display">Select dates above</div>
+                                </div>
+                            </div>
+                            <div class="error-msg" id="date-error"></div>
+                        </div>
+                        <div class="step-nav">
+                            <button onclick="prevStep()">&larr; Back</button>
+                            <button onclick="nextStep()">Continue &rarr;</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-2">
+                        <div class="step-card">
+                            <h2>Plan Your Days</h2>
+                            <p>Choose where you are each day and what you want to do</p><br>
+                            <div id="day-list"></div>
+                            <div class="error-msg" id="days-error"></div>
+                        </div>
+                        <div class="step-nav">
+                            <button onclick="prevStep()">&larr; Back</button>
+                            <button onclick="nextStep()">Continue &rarr;</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-3">
+                        <div class="step-card">
+                            <h2>Accommodation (optional)</h2>
+                            <p>Choose a hotel for each place you spend the night</p><br>
+                            <div id="stay-list"></div>
+                            <div class="form-group">
+                                <label for="acc-requests">Special Requests (optional)</label>
+                                <textarea id="acc-requests" maxlength="1000" placeholder="e.g. sea view, ground floor, extra pillows..."></textarea>
+                            </div>
+                        </div>
+                        <div class="step-nav">
+                            <button onclick="prevStep()">&larr; Back</button>
+                            <button onclick="nextStep()">Continue &rarr;</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-4">
+                        <div class="step-card">
+                            <h2>Travelers</h2>
+                            <p>Tell us how many explorers are joining this custom journey</p><br>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="traveler-count">Number of Travelers</label>
+                                    <input type="number" id="traveler-count" min="1" max="15" value="1">
+                                </div>
+                            </div>
+                            <div class="error-msg" id="traveler-error"></div>
+                        </div>
+                        <div class="step-nav">
+                            <button onclick="prevStep()">&larr; Back</button>
+                            <button onclick="nextStep()">Continue &rarr;</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-5">
+                        <div class="step-card">
+                            <h2>Review Your Trip</h2>
+                            <p>Confirm all details before submitting</p><br>
+                            <div id="review-body"></div>
+                            <hr><br>
+                            <div class="checkbox-row">
+                                <input type="checkbox" id="terms-check">
+                                <label for="terms-check">I accept the <a href="/terms">Terms &amp; Conditions</a> and <a href="/terms">Cancellation Policy</a></label>
+                            </div>
+                            <div class="error-msg" id="review-error"></div>
+                        </div>
+                        <div class="step-nav">
+                            <button onclick="prevStep()">&larr; Back</button>
+                            <button id="book-trip" onclick="submitTrip()">Continue to Booking</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="price-panel">
+                    <div class="price-card">
+                        <h3>Price Summary</h3><br>
+
+                        <div class="price-line">
+                            <span>Destinations</span>
+                            <span id="price-dest">EGP 0</span>
+                        </div>
+                        <div class="price-line">
+                            <span>Accommodation</span>
+                            <span id="price-acc">EGP 0</span>
+                        </div>
+                        <div class="price-line">
+                            <span>Activities</span>
+                            <span id="price-activities">EGP 0</span>
+                        </div>
+                        <div class="price-line">
+                            <span>Travelers</span>
+                            <span id="price-travelers">x 1</span>
+                        </div>
+
+                        <div class="price-total">
+                            <span>Total</span>
+                            <span id="price-total">EGP 0</span>
+                        </div>
+
+                        <br>
+                        <div class="form-group">
+                            <label for="trip-title">Trip name</label>
+                            <input type="text" id="trip-title" maxlength="80" placeholder="e.g. Spring in Luxor">
+                        </div>
+                        <button type="button" class="btn btn--outline" id="save-plan"><i class="fas fa-bookmark"></i> Save plan for later</button>
+                        <p id="save-status" role="status"></p>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer class="main-footer reveal-up">
+                <div class="container footer-grid">
+                    <div class="footer-brand">
+                        <h3 class="footer-logo">Beyond the Pyramids</h3>
+                        <p>Curating the eternal legacy of Egypt since 2012.</p>
+                    </div>
+                    <nav class="footer-nav">
+                        <div class="footer-group">
+                            <h4>Explore</h4>
+                            <ul>
+                                <li><a href="/destinations">Destinations</a></li>
+                                <li><a href="/#packages">Tour Packages</a></li>
+                                <li><a href="/custom-trip">Custom Trips</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer-group">
+                            <h4>Company</h4>
+                            <ul>
+                                <li><a href="/about">Our Story</a></li>
+                                <li><a href="/faq">Common Questions</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer-group">
+                            <h4>Legal</h4>
+                            <ul>
+                                <li><a href="/terms">Terms of Service</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                </div>
+                <div class="footer-bottom container">
+                    <p>&copy; 2026 Beyond the Pyramids. All rights reserved.</p>
+                    <div class="credit">Designed for the modern explorer.</div>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        window.SERVER_USER = <%- json(user) %>;
+        window.TRIP = <%- json(trip) %>;
+        window.PLAN = <%- json(plan) %>;
+    </script>
+    <script src="/js/global.js"></script>
+    <script src="/js/customTrip.js"></script>
+</body>
+
+</html>

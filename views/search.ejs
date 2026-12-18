@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search and Compare - Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="/css/explore.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <div class="page-shell">
+
+<%- include('partials/sidebar', { active: '/search' }) %>
+
+        <div class="page-content">
+            <div class="ex-page">
+                <header class="ex-head">
+                    <h1>Search <span class="text-gold">&amp; Compare</span></h1>
+                    <p>Find a tour, hotel or activity. Tick up to three to see them side by side.</p>
+                </header>
+
+                <form class="ex-filters" id="filters" action="/search" method="get" role="search">
+                    <label class="ex-filters__q">Search
+                        <input type="search" name="q" value="<%= query.q %>" placeholder="e.g. temple, snorkelling, Luxor">
+                    </label>
+                    <label>Type
+                        <select name="type">
+                            <% [['', 'Everything'], ['day', 'Day packages'], ['week', 'Week packages'], ['single', 'Single locations'], ['hotel', 'Hotels'], ['activity', 'Activities']].forEach(([v, t]) => { %><option value="<%= v %>"<% if (query.type === v) { %> selected<% } %>><%= t %></option><% }) %>
+                        </select>
+                    </label>
+                    <label>Destination
+                        <select name="city">
+                            <option value="">Anywhere</option>
+                            <% cities.forEach(c => { %><option<% if (query.city === c) { %> selected<% } %>><%= c %></option><% }) %>
+                        </select>
+                    </label>
+                    <label>Max price
+                        <input type="number" name="max" min="0" step="100" value="<%= query.max %>" placeholder="EGP">
+                    </label>
+                    <label>Rating
+                        <select name="rating">
+                            <% [['', 'Any'], ['4', '4+ stars'], ['4.5', '4.5+ stars'], ['4.8', '4.8+ stars']].forEach(([v, t]) => { %><option value="<%= v %>"<% if (query.rating === v) { %> selected<% } %>><%= t %></option><% }) %>
+                        </select>
+                    </label>
+                    <label>Sort by
+                        <select name="sort">
+                            <% [['', 'Top rated'], ['price-low', 'Lowest price'], ['price-high', 'Highest price']].forEach(([v, t]) => { %><option value="<%= v %>"<% if (query.sort === v) { %> selected<% } %>><%= t %></option><% }) %>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn btn--primary btn--small">Search</button>
+                    <a href="/search" class="ex-clear">Clear</a>
+                </form>
+
+                <p class="ex-count"><%= items.length %> result<%= items.length === 1 ? '' : 's' %></p>
+                <div class="fav-grid">
+                    <% items.forEach(item => { %><%- include('partials/itemCard', { item, compare: true }) %><% }) %>
+                </div>
+                <% if (!items.length) { %>
+                <div class="fav-empty"><i class="fas fa-magnifying-glass"></i>Nothing matches. Try fewer filters.</div>
+                <% } %>
+
+                <div class="ex-comparebar" id="compare-bar" hidden>
+                    <span id="compare-names"></span>
+                    <button type="button" class="btn btn--outline btn--small" id="compare-clear">Clear</button>
+                    <a class="btn btn--primary btn--small" id="compare-go" href="/compare">Compare</a>
+                </div>
+            </div>
+
+<%- include('partials/footer') %>
+        </div>
+    </div>
+
+    <script src="/js/global.js"></script>
+    <script src="/js/search.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews - Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link rel="stylesheet" href="/css/adminDashboard.css">
+    <link rel="stylesheet" href="/css/adminReviews.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+</head>
+<body>
+<div class="dashboard-shell">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <h2>Agency Admin</h2>
+            <button id="admin-theme-toggle" class="admin-theme-btn" title="Switch to Light Mode">
+                <span id="theme-icon-sun"  class="material-symbols-rounded">light_mode</span>
+                <span id="theme-icon-moon" class="material-symbols-rounded" style="display:none">dark_mode</span>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <%- include('partials/menuSide', { items: menuFor('admin'), active: '/admin/reviews' }) %>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="account-chip account-chip--sidebar">
+                <div class="account-chip__avatar">
+                    <img src="<%= user.image || 'https://ui-avatars.com/api/?background=c8a96e&color=fff&name=' + encodeURIComponent(user.name) %>" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                </div>
+                <div>
+                    <span class="account-chip__label">Signed in as</span>
+                    <strong class="account-chip__name"><%= user.name %></strong>
+                </div>
+            </div>
+            <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="top-bar">
+            <div class="welcome-text">
+                <h1>Reviews</h1>
+                <p>Moderate traveller feedback and reply to it</p>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                <div class="stat-info"><h3>Total Reviews</h3><p class="stat-number" data-bind="total"></p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--gold-primary);background:rgba(197,160,89,0.1);"><i class="fas fa-chart-simple"></i></div>
+                <div class="stat-info"><h3>Average Rating</h3><p class="stat-number" style="color:var(--gold-primary);" data-bind="average"></p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--color-danger);background:rgba(239,68,68,0.1);"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="stat-info"><h3>Low Rated (1-2)</h3><p class="stat-number" style="color:var(--color-danger);" data-bind="lowRated"></p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--color-info);background:rgba(36,113,163,0.1);"><i class="fas fa-reply"></i></div>
+                <div class="stat-info"><h3>Awaiting Reply</h3><p class="stat-number" style="color:var(--color-info);" data-bind="unanswered"></p></div>
+            </div>
+        </section>
+
+        <div class="rev-filters">
+            <select id="rating-filter" aria-label="Filter by rating">
+                <option value="">All Ratings</option>
+                <option value="5">5 stars</option>
+                <option value="4">4 stars</option>
+                <option value="3">3 stars</option>
+                <option value="2">2 stars</option>
+                <option value="1">1 star</option>
+            </select>
+            <select id="package-filter" aria-label="Filter by what was reviewed">
+                <option value="">All Tours, Hotels and Activities</option>
+            </select>
+            <select id="reply-filter" aria-label="Filter by reply status">
+                <option value="">Any Reply Status</option>
+                <option value="none">Awaiting reply</option>
+                <option value="done">Replied</option>
+            </select>
+            <select id="hidden-filter" aria-label="Filter by visibility">
+                <option value="">Shown and Hidden</option>
+                <option value="no">Shown on site</option>
+                <option value="yes">Hidden</option>
+            </select>
+            <input type="text" id="search-input" placeholder="Search reviewer or text...">
+        </div>
+
+        <section class="rev-list" id="rev-list" aria-live="polite"></section>
+        <div id="no-reviews" hidden class="rev-empty">
+            <i class="fas fa-star"></i>
+            <p>No reviews match these filters.</p>
+        </div>
+    </main>
+</div>
+
+<script>
+    const SERVER_DATA = <%- json({ user, reviews, items, stats }) %>;
+    const esc = App.escapeHtml;
+    const reviews = SERVER_DATA.reviews;
+    App.bind({
+        total: SERVER_DATA.stats.total,
+        average: SERVER_DATA.stats.total ? SERVER_DATA.stats.average.toFixed(1) + ' / 5' : '-',
+        lowRated: SERVER_DATA.stats.lowRated,
+        unanswered: SERVER_DATA.stats.unanswered,
+    });
+
+    document.getElementById('package-filter').insertAdjacentHTML('beforeend',
+        SERVER_DATA.items.map(p => `<option value="${esc(p._id)}">${esc(p.name)}</option>`).join(''));
+
+    const stars = (n) => '<i class="fas fa-star"></i>'.repeat(n) + '<i class="far fa-star"></i>'.repeat(5 - n);
+    const day = (iso) => App.formatDate(iso);
+
+    function card(r) {
+        const pkgId = r.packageId && r.packageId._id ? r.packageId._id : r.packageId;
+        const pkgName = r.packageId && r.packageId.name ? r.packageId.name : 'No longer available';
+        const author = r.userId ? r.userId.name : 'Deleted user';
+        const avatar = r.userId && r.userId.image ? r.userId.image : App.avatarFor(author);
+        return `
+        <article class="rev-card${r.rating <= 2 ? ' rev-card--low' : ''}" data-id="${esc(r._id)}" data-rating="${r.rating}" data-pkg="${esc(pkgId)}" data-replied="${r.adminReply ? 'done' : 'none'}" data-hidden="${r.hidden ? 'yes' : 'no'}"
+                 data-search="${esc((author + ' ' + r.title + ' ' + r.text + ' ' + pkgName).toLowerCase())}">
+            <header class="rev-card__head">
+                <img class="rev-card__avatar" src="${esc(avatar)}" alt="">
+                <div class="rev-card__who">
+                    <strong>${esc(author)}${r.hidden ? ' <span class="rev-hidden"><i class="fas fa-eye-slash"></i> Hidden</span>' : ''}</strong>
+                    <span>${esc(pkgName)} &middot; ${esc(day(r.createdAt))}</span>
+                </div>
+                <div class="rev-card__stars" aria-label="${r.rating} out of 5">${stars(r.rating)}</div>
+            </header>
+            <h3 class="rev-card__title">${esc(r.title)}</h3>
+            <p class="rev-card__text">${esc(r.text)}</p>
+            ${r.photos && r.photos.length ? `<div class="rev-card__photos">${r.photos.map(p => `<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Review photo"></a>`).join('')}</div>` : ''}
+            <div class="rev-reply" data-reply-box>
+                ${r.adminReply ? `<div class="rev-reply__shown"><strong><i class="fas fa-reply"></i> Your reply</strong> <span>${esc(day(r.adminReplyAt))}</span><p>${esc(r.adminReply)}</p></div>` : ''}
+                <div class="rev-reply__form" hidden>
+                    <textarea rows="3" maxlength="1000" placeholder="Write a public reply...">${esc(r.adminReply || '')}</textarea>
+                    <div class="rev-reply__actions">
+                        <button type="button" class="btn btn--primary btn--small" data-act="send">Post reply</button>
+                        <button type="button" class="btn btn--outline btn--small" data-act="cancel">Cancel</button>
+                    </div>
+                    <span class="rev-reply__error" role="alert"></span>
+                </div>
+            </div>
+            <footer class="rev-card__actions">
+                <button type="button" class="rev-btn" data-act="reply"><i class="fas fa-reply"></i> ${r.adminReply ? 'Edit reply' : 'Reply'}</button>
+                ${r.adminReply ? '<button type="button" class="rev-btn" data-act="remove-reply"><i class="fas fa-eraser"></i> Remove reply</button>' : ''}
+                <button type="button" class="rev-btn" data-act="${r.hidden ? 'show' : 'hide'}"><i class="fas ${r.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i> ${r.hidden ? 'Show on site' : 'Hide'}</button>
+                <button type="button" class="rev-btn rev-btn--danger" data-act="delete"><i class="fas fa-trash"></i> Delete review</button>
+            </footer>
+        </article>`;
+    }
+
+    const list = document.getElementById('rev-list');
+    list.innerHTML = reviews.map(card).join('');
+
+    function applyFilters() {
+        const rating = document.getElementById('rating-filter').value;
+        const pkg = document.getElementById('package-filter').value;
+        const reply = document.getElementById('reply-filter').value;
+        const hidden = document.getElementById('hidden-filter').value;
+        const q = document.getElementById('search-input').value.trim().toLowerCase();
+        let shown = 0;
+        list.querySelectorAll('.rev-card').forEach(el => {
+            const ok = (!rating || el.dataset.rating === rating) && (!pkg || el.dataset.pkg === pkg)
+                && (!reply || el.dataset.replied === reply) && (!hidden || el.dataset.hidden === hidden) && (!q || el.dataset.search.includes(q));
+            el.hidden = !ok;
+            if (ok) shown++;
+        });
+        document.getElementById('no-reviews').hidden = shown > 0;
+    }
+    ['rating-filter', 'package-filter', 'reply-filter', 'hidden-filter'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+    document.getElementById('search-input').addEventListener('input', applyFilters);
+    applyFilters();
+
+    async function api(method, url, body) {
+        const res = await fetch(url, {
+            method, credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = res.status === 204 ? {} : await res.json();
+        if (!res.ok) throw new Error(data.message || 'Something went wrong.');
+        return data;
+    }
+
+    list.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const el = btn.closest('.rev-card');
+        const id = el.dataset.id;
+        const form = el.querySelector('.rev-reply__form');
+        const err = el.querySelector('.rev-reply__error');
+        const act = btn.dataset.act;
+
+        if (act === 'reply') { form.hidden = false; form.querySelector('textarea').focus(); return; }
+        if (act === 'cancel') { form.hidden = true; err.textContent = ''; return; }
+
+        try {
+            if (act === 'send') {
+                const reply = form.querySelector('textarea').value.trim();
+                if (reply.length < 2) { err.textContent = 'Write a reply first.'; return; }
+                btn.disabled = true;
+                const data = await api('POST', '/api/reviews/' + id + '/reply', { reply });
+                swap(el, data.data.review);
+            } else if (act === 'remove-reply') {
+                if (!confirm('Remove your reply to this review?')) return;
+                const data = await api('POST', '/api/reviews/' + id + '/reply', { reply: '' });
+                swap(el, data.data.review);
+            } else if (act === 'hide' || act === 'show') {
+                const data = await api('PATCH', '/api/reviews/' + id + '/hidden', { hidden: act === 'hide' });
+                swap(el, data.data.review);
+            } else if (act === 'delete') {
+                if (!confirm('Delete this review permanently? The rating will be recalculated.')) return;
+                await api('DELETE', '/api/reviews/' + id);
+                window.location.reload();
+            }
+        } catch (ex) {
+            err.textContent = ex.message;
+            btn.disabled = false;
+        }
+    });
+
+    function swap(el, review) {
+        const i = reviews.findIndex(r => r._id === review._id);
+        if (i >= 0) reviews[i] = review;
+        el.outerHTML = card(review);
+        applyFilters();
+        const n = reviews.filter(r => !r.adminReply).length;
+        document.querySelector('[data-bind="unanswered"]').textContent = n;
+    }
+</script>
+<script src="/js/lightbox.js"></script>
+    <script src="/js/global.js"></script>
+<script src="/js/admin-theme.js"></script>
+</body>
+</html>

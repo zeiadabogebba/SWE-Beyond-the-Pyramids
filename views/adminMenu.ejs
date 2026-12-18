@@ -1,0 +1,139 @@
+<% const menuNames = { top: 'Top menu', side: 'Traveller sidebar', admin: 'Admin sidebar' }; -%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menus | Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link rel="stylesheet" href="/css/adminPackages.css">
+    <link rel="stylesheet" href="/css/adminMenu.css">
+</head>
+<body>
+<div class="dashboard-shell">
+
+<%- include('partials/adminSidebar', { active: '/admin/menu' }) %>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="top-bar-left">
+                <h1>Menus</h1>
+                <p>The links each kind of visitor sees, and the pages they can open</p>
+            </div>
+            <div class="top-bar-right">
+                <a href="#access-title" class="btn-ghost">Page Access</a>
+                <button class="btn-primary" id="create-btn"><i class="fas fa-plus"></i> Add Menu Item</button>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search by name or link...">
+                </div>
+                <select id="type-filter" class="select-modern" aria-label="Filter by menu"><option value="">All Menus</option><option value="top">Top menu</option><option value="side">Traveller sidebar</option><option value="admin">Admin sidebar</option></select>
+            </div>
+        </div>
+
+        <section class="packages-grid" id="grid">
+            <% items.forEach(x => { %>
+            <article class="package-card-refined" data-search="<%= (x.name + ' ' + x.url).toLowerCase() %>" data-type="<%= x.menu %>">
+                <div class="package-content">
+                    <div class="package-meta"><%= menuNames[x.menu] %> · <%= x.status %></div>
+                    <h4 class="package-title"><%= pathOf(x) %></h4>
+                    <p style="font-size:0.8rem;color:var(--color-text-muted);line-height:1.5;margin-bottom:20px;"><%= x.url || 'Heading, no link' %><br>Seen by: <%= x.roles.join(', ') %></p>
+                    <div class="package-footer">
+                        <div class="price-display">Position <%= x.order %></div>
+                        <div class="action-buttons">
+                            <button class="btn-ghost" data-edit="<%= x._id %>">Edit</button>
+                            <button class="btn-danger" data-delete="<%= x._id %>" aria-label="Delete <%= x.name %>"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            <% }) %>
+        </section>
+
+        <section class="access-panel" aria-labelledby="access-title">
+            <h2 id="access-title">Page access</h2>
+            <p>Untick a box to stop that kind of visitor from opening a page. Links to it disappear from their menus. Admin pages are always for admins only.</p>
+            <form id="access-form">
+                <table class="access-table">
+                    <thead><tr><th scope="col">Page</th><% ['Guest', 'Tourist', 'Admin'].forEach(role => { %><th scope="col"><%= role %></th><% }) %></tr></thead>
+                    <tbody>
+                        <% access.forEach(page => { %>
+                        <tr data-path="<%= page.path %>">
+                            <th scope="row"><%= page.name %> <small><%= page.path %></small></th>
+                            <% ['Guest', 'Tourist', 'Admin'].forEach(role => { %><td><% if (page.choices.includes(role)) { %><input type="checkbox" value="<%= role %>" aria-label="<%= role %> can open <%= page.name %>"<% if (page.roles.includes(role)) { %> checked<% } %>><% } else { %><span title="Fixed">&ndash;</span><% } %></td><% }) %>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <button type="submit" class="btn-primary">Save Page Access</button>
+                <span id="access-status" role="status"></span>
+            </form>
+        </section>
+    </main>
+</div>
+
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 id="modal-title"></h3>
+            <button type="button" class="modal-close" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="edit-form" class="form-grid">
+                <div class="form-group">
+                    <label for="f-name">Name *</label>
+                    <input type="text" id="f-name" name="name" required maxlength="40">
+                </div>
+                <div class="form-group">
+                    <label for="f-menu">Menu</label>
+                    <select id="f-menu" name="menu"><% Object.entries(menuNames).forEach(([id, label]) => { %><option value="<%= id %>"><%= label %></option><% }) %></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-parent">Parent item</label>
+                    <select id="f-parent" name="parent"><option value="">None (top level)</option><% items.forEach(x => { %><option value="<%= x._id %>"><%= menuNames[x.menu] %>: <%= pathOf(x) %></option><% }) %></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-url">Link</label>
+                    <input type="text" id="f-url" name="url" placeholder="/destinations" pattern="/.*" title="Start with /, or leave empty for a heading">
+                </div>
+                <div class="form-group">
+                    <label for="f-icon">Icon</label>
+                    <input type="text" id="f-icon" name="icon" placeholder="fas fa-star">
+                </div>
+                <div class="form-group">
+                    <label for="f-order">Position</label>
+                    <input type="number" id="f-order" name="order" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <span style="font-weight:600;">Who sees it</span>
+                    <% ['Guest', 'Tourist', 'Admin'].forEach(role => { %><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" name="roles" value="<%= role %>" checked style="width:auto;"> <%= role %></label><% }) %>
+                </div>
+                <div class="form-group">
+                    <label for="f-status">Status</label>
+                    <select id="f-status" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                </div>
+
+                <p class="form-group full-width" id="form-error" role="alert" style="color:var(--color-danger);font-weight:600;"></p>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-ghost" data-close>Cancel</button>
+            <button type="submit" class="btn-primary" form="edit-form" id="save-btn">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>window.CATALOGUE = { api: '/api/menu', noun: 'Menu Item', items: <%- json(items) %> };</script>
+<script src="/js/adminCatalogue.js"></script>
+<script src="/js/adminAccess.js"></script>
+<script src="/js/global.js"></script>
+<script src="/js/admin-theme.js"></script>
+</body>
+</html>

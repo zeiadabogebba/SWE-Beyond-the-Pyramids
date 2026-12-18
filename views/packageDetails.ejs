@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= locals.package.name %> - Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="/css/packageDetails.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    <div class="page-shell">
+        <aside class="page-sidebar" id="sidebar">
+            <div class="sidebar-brand"><a href="/"><img src="/images/WebsiteLogo.png" alt="Beyond the Pyramids"></a></div>
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('side'), active: '' }) %>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn"><i class="fas fa-moon"></i> <span>Dark Mode</span></button>
+                <% if (user) { %><a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+                <% } else { %><a href="/login" class="logout-link"><i class="fas fa-sign-in-alt"></i> <span>Login</span></a><% } %>
+            </div>
+        </aside>
+
+        <div class="page-content">
+
+            <div id="pkg-root"></div>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_DATA = <%- json({ user, package: locals.package, reviews }) %>;
+        window.SERVER_PACKAGE = SERVER_DATA.package;
+        window.SERVER_REVIEWS = SERVER_DATA.reviews;
+    </script>
+    <script src="/js/lightbox.js"></script>
+    <script src="/js/global.js"></script>
+    <script src="/js/packageDetails.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+        <aside class="page-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="/"><img src="/images/WebsiteLogo.png" alt="Beyond the Pyramids"></a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <%- include('menuSide', { items: menuFor('side'), active: active }) %>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn">
+                    <i class="fas fa-moon"></i> <span>Dark Mode</span>
+                </button>
+                <% if (user) { %>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+                <% } else { %>
+                <a href="/login" class="logout-link"><i class="fas fa-sign-in-alt"></i> <span>Login</span></a>
+                <% } %>
+            </div>
+        </aside>

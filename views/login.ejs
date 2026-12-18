@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyond the Pyramids - Login</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="neon-border-wrap">
+            <main class="layout">
+                <div class="image-panel reveal-item">
+                    <div class="image-inner">
+                        <img src="/images/laytoutImageLogin.jpeg" alt="Pyramids of Giza at golden hour" class="backdrop-img">
+                        <div class="overlay-text">
+                            <span class="tag">Welcome Back</span>
+                            <h2>Beyond the Pyramids</h2>
+                            <p>Sign in to resume your journey through the timeless wonders of the ancient world.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-panel">
+                    <div class="form-header reveal-item">
+                        <img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids" class="logo">
+                        <h1>Access Your Portal</h1>
+                        <p>Enter your credentials to manage your itineraries and bookings.</p>
+                    </div>
+
+                    <form id="login-form" class="editorial-form reveal-item">
+                        <div class="field">
+                            <label for="username">Email Address</label>
+                            <input type="text" id="username" name="username" placeholder="you@email.com" autocomplete="username" inputmode="email" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="password">Security Password</label>
+                            <div class="pass-wrapper">
+                                <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                                <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="Show password">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="login-error" class="error-message" role="alert" style="display:none;color:#e74c3c;margin-bottom:10px;"></div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn primary-btn">Sign In</button>
+                        </div>
+                    </form>
+
+                    <div class="reg-prompt reveal-item">
+                        <p>New explorer? <a href="/register" id="register-link">Start your journey</a></p>
+                    </div>
+
+                    <footer class="form-footer reveal-item">
+                        <p>&copy; 2026 Beyond the Pyramids. All rights reserved.</p>
+                    </footer>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="otpModalOverlay" hidden>
+        <div class="modal-content otp-modal-content" role="dialog" aria-modal="true" aria-labelledby="otp-title">
+            <div class="modal-header">
+                <h2 id="otp-title"><i class="fas fa-envelope-circle-check" aria-hidden="true"></i> Verify your email</h2>
+                <button type="button" class="modal-close" id="otpModalClose" aria-label="Close">&times;</button>
+            </div>
+
+            <p class="otp-modal-lead">We sent a 6-digit code to <strong id="otp-email-display"></strong>. Enter it below to finish signing in. The code expires in 10 minutes.</p>
+
+            <p class="otp-demo-note" id="otp-demo-note" hidden>Development mode, e-mail is not set up: your code is <strong id="otp-demo-code"></strong></p>
+
+            <div class="field">
+                <label for="otp-input">Verification code</label>
+                <input type="text" id="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="otp-input" dir="ltr">
+                <span class="error" id="otp_error"></span>
+            </div>
+
+            <div id="otp-modal-error" class="error-banner" style="display:none;"></div>
+
+            <div class="otp-modal-actions">
+                <button type="button" class="btn btn--outline" id="otp-resend-btn">Resend code</button>
+                <button type="button" class="btn btn--primary" id="otp-submit-btn">Verify &amp; continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/otp.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<%# Nested top menu. An item with children becomes a drop-down. -%>
+<% items.forEach(i => { %><li<% if (i.children.length) { %> class="has-children"<% } %>><% if (i.url) { %><a href="<%= i.url %>" class="nav-link"><%= i.name %></a><% } else { %><button type="button" class="nav-parent" aria-haspopup="true"><%= i.name %> <i class="fas fa-chevron-down" aria-hidden="true"></i></button><% } %><% if (i.children.length) { %>
+<ul class="nav-sub"><%- include('menuTop', { items: i.children }) %></ul><% } %></li>
+<% }) %>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms &amp; Conditions - Beyond the Pyramids</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/public.css">
+    <link rel="stylesheet" href="/css/terms.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="info-page">
+    <div class="noise-overlay"></div>
+
+    <nav class="navbar" id="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="/"><img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids Logo"></a>
+            </div>
+            <ul class="nav-menu">
+                <%- include('partials/menuTop', { items: menuFor('top') }) %>
+            </ul>
+            <div class="nav-actions">
+                <a href="/search" class="theme-toggle" aria-label="Search and compare" title="Search and compare"><i class="fas fa-magnifying-glass"></i></a>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                    <i class="fas fa-sun sun-icon"></i>
+                    <i class="fas fa-moon moon-icon"></i>
+                </button>
+                <div class="nav-buttons">
+                    <% if (user) { %>
+                    <a href="/dashboard" class="btn btn--outline"><i class="fas fa-user"></i> <%= user.name.split(' ')[0] %></a>
+                    <a href="#" id="logout-btn" class="btn btn--primary">Logout</a>
+                    <% } else { %>
+                    <a href="/login" class="btn btn--outline">Log In</a>
+                    <a href="/register" class="btn btn--primary">Sign Up</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-title reveal-up">
+        <h1 class="hero-title">Terms &amp; <span class="text-gold">Conditions</span></h1>
+        <p class="hero-description">Honoring the legal legacy of our partnership. Last Updated: March 15, 2026</p>
+    </div>
+
+    <main class="main-container">
+        <div class="legal-layout">
+
+            <aside class="legal-sidebar">
+                <div class="glass-card toc-container reveal-up">
+                    <div class="toc-header">
+                        <h3>Navigation</h3>
+                        <div class="progress-info">
+                            <span id="progress-text">0%</span> Read
+                        </div>
+                    </div>
+                    <div class="scroll-progress-bar-bg">
+                        <div class="scroll-progress-bar-fill" id="progress-bar"></div>
+                    </div>
+                    <nav class="toc-nav" id="toc">
+                        <ul>
+                            <li><a href="#section-1" class="toc-link"> Acceptance of Terms</a></li>
+                            <li><a href="#section-2" class="toc-link"> Definitions</a></li>
+                            <li><a href="#section-3" class="toc-link"> User Accounts</a></li>
+                            <li><a href="#section-4" class="toc-link"> Booking &amp; Payment</a></li>
+                            <li><a href="#section-5" class="toc-link"> Cancellations</a></li>
+                            <li><a href="#section-6" class="toc-link"> Responsibilities</a></li>
+                            <li><a href="#section-7" class="toc-link"> Package Terms</a></li>
+                            <li><a href="#section-8" class="toc-link"> Accommodation</a></li>
+                            <li><a href="#section-9" class="toc-link"> Tourist Guides</a></li>
+                            <li><a href="#section-10" class="toc-link"> Reviews</a></li>
+                            <li><a href="#section-11" class="toc-link"> Privacy</a></li>
+                            <li><a href="#section-12" class="toc-link"> IP Rights</a></li>
+                            <li><a href="#section-13" class="toc-link"> Liability</a></li>
+                            <li><a href="#section-14" class="toc-link"> Force Majeure</a></li>
+                            <li><a href="#section-15" class="toc-link"> Dispute Resolution</a></li>
+                            <li><a href="#section-16" class="toc-link"> Modifications</a></li>
+                            <li><a href="#section-17" class="toc-link"> Contact</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </aside>
+
+            <div class="legal-content-pane">
+                <main class="content-main reveal-up" id="main-content">
+
+                    <section id="section-1" class="legal-section">
+                        <h2>1. Acceptance of Terms</h2>
+                        <p>Welcome to Beyond the Pyramids. By accessing or using our platform, you agree to comply with and be bound by these Terms and Conditions. This forms a legally binding agreement between you and Beyond the Pyramids.</p>
+                        <ul>
+                            <li>You must be at least 18 years old to create an account or book a service.</li>
+                            <li>If you do not agree to these terms, you must not use our website or services.</li>
+                        </ul>
+                    </section>
+
+                    <section id="section-2" class="legal-section">
+                        <h2>2. Definitions</h2>
+                        <p>In this document, the following terms shall have the respective meanings:</p>
+                        <ul>
+                            <li><strong>Platform:</strong> The Beyond the Pyramids website and associated applications.</li>
+                            <li><strong>User:</strong> Any individual browsing or interacting with the platform.</li>
+                            <li><strong>Service Provider:</strong> Third-party hotels, transport providers, and independent guides.</li>
+                            <li><strong>Booking:</strong> A confirmed reservation for any package or service.</li>
+                            <li><strong>Custom Trip:</strong> A user-defined itinerary structured through our trip builder tool.</li>
+                        </ul>
+                    </section>
+
+                    <section id="section-3" class="legal-section">
+                        <h2>3. User Accounts &amp; Registration</h2>
+                        <p>To access certain features, you must register for an account. You agree to provide accurate, current, and complete information during the registration process.</p>
+                        <div class="highlight-box glass-card">
+                            <strong>Note:</strong> You are responsible for safeguarding your password. We reserve the right to suspend or terminate your account if we suspect any breach of security or violation of these terms.
+                        </div>
+                    </section>
+
+                    <section id="section-4" class="legal-section">
+                        <h2>4. Booking &amp; Payment Terms</h2>
+                        <p>All bookings are subject to availability and formal confirmation via email. Displayed pricing is in USD unless otherwise specified.</p>
+                        <ul>
+                            <li>We accept major credit cards and verified electronic transfer methods.</li>
+                            <li>A non-refundable deposit may be required to secure certain bookings.</li>
+                            <li>Full payment is strictly required prior to the commencement of any trip or service.</li>
+                        </ul>
+                    </section>
+
+                    <section id="section-5" class="legal-section">
+                        <h2>5. Cancellation &amp; Refund Policy</h2>
+                        <p>Cancellations must be made by contacting our support team. Refunds are processed based on the notice period given prior to the scheduled start date:</p>
+                        <table class="policy-table">
+                            <thead>
+                                <tr>
+                                    <th>Notice Period</th>
+                                    <th>Refund Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>30+ days</td><td>100% Refund</td></tr>
+                                <tr><td>15 to 29 days</td><td>75% Refund</td></tr>
+                                <tr><td>7 to 14 days</td><td>50% Refund</td></tr>
+                                <tr><td>3 to 6 days</td><td>25% Refund</td></tr>
+                                <tr><td>Less than 48 hours</td><td>0% (No Refund)</td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section id="section-6" class="legal-section">
+                        <h2>6. User Responsibilities</h2>
+                        <p>Travelers are required to comply with all Egyptian laws and respect local culture and customs.</p>
+                        <ul>
+                            <li>It is your sole responsibility to obtain necessary visas and travel documents.</li>
+                            <li>We highly recommend purchasing comprehensive travel insurance covering medical emergencies and trip cancellations.</li>
+                        </ul>
+                    </section>
+
+                    <section id="section-7" class="legal-section">
+                        <h2>7. Travel Packages &amp; Custom Trips</h2>
+                        <p>We offer single location excursions, day packages, and multi-week tours. Custom Trips are subject to structural limitations to ensure quality of service:</p>
+                        <ul>
+                            <li>Maximum of 5 destinations per Custom Trip.</li>
+                            <li>Maximum duration of 14 continuous days.</li>
+                            <li>A 30% deposit is required upon finalizing a Custom itinerary.</li>
+                        </ul>
+                    </section>
+
+                    <section id="section-8" class="legal-section">
+                        <h2>8. Accommodation &amp; Transportation</h2>
+                        <p>Hotels and transport services are operated by independent third parties. Standard global check-in time is 14:00 and check-out is 12:00, subject to venue rules.</p>
+                        <div class="highlight-box glass-card">
+                            Users will be held financially responsible for any damages inflicted on properties or vehicles during their trip. Luggage is restricted strictly to carrier allowances.
+                        </div>
+                    </section>
+
+                    <section id="section-9" class="legal-section">
+                        <h2>9. Tourist Guides</h2>
+                        <p>Our affiliated local guides guarantee proficiency in the language booked. Travelers agree to maintain basic standards of dignified conduct.</p>
+                        <p>Tipping is not mandatory but remains a significant part of local culture for showing appreciation to guides and drivers.</p>
+                    </section>
+
+                    <section id="section-10" class="legal-section">
+                        <h2>10. Reviews &amp; Feedback</h2>
+                        <p>All reviews left on our platform must reflect a genuine user experience. We reserve the full right to moderate, hide, or delete reviews containing hate speech, profanity, or defamatory content.</p>
+                    </section>
+
+                    <section id="section-11" class="legal-section">
+                        <h2>11. Privacy &amp; Data Protection</h2>
+                        <p>We collect essential data solely to provide and improve our services. You have the right to request the deletion of your personal data at any time.</p>
+                    </section>
+
+                    <section id="section-12" class="legal-section">
+                        <h2>12. Intellectual Property</h2>
+                        <p>All content, including text, logos, imagery, and software on this platform, is the exclusive property of Beyond the Pyramids.</p>
+                    </section>
+
+                    <section id="section-13" class="legal-section">
+                        <h2>13. Liability Limitations</h2>
+                        <p>To the maximum extent permitted by law, Beyond the Pyramids shall not be liable for direct, indirect, incidental, or consequential damages resulting from your travel engagements.</p>
+                    </section>
+
+                    <section id="section-14" class="legal-section">
+                        <h2>14. Force Majeure</h2>
+                        <p>We are not liable for delayed or cancelled services caused by events beyond reasonable control, including natural disasters or acts of government.</p>
+                    </section>
+
+                    <section id="section-15" class="legal-section">
+                        <h2>15. Dispute Resolution</h2>
+                        <p>These terms and conditions are governed by the laws of the Arab Republic of Egypt. Any disputes shall be subjected to binding arbitration in Cairo, Egypt.</p>
+                    </section>
+
+                    <section id="section-16" class="legal-section">
+                        <h2>16. Modifications to Terms</h2>
+                        <p>We reserve the right to modify these Terms at any time. Continued use of the platform indicates acceptance of any updated terms.</p>
+                    </section>
+
+                    <section id="section-17" class="legal-section">
+                        <h2>17. Contact Information</h2>
+                        <p>If you have any questions, please reach out to our legal concierge:</p>
+                        <ul>
+                            <li><strong>Email:</strong> legal@beyondpyramids.com</li>
+                            <li><strong>Phone:</strong> +20 123 456 7890</li>
+                        </ul>
+                    </section>
+
+                    <div class="acknowledgment-section glass-card">
+                        <h3>Agreement &amp; Acknowledgment</h3>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="terms-checkbox">
+                            <label for="terms-checkbox">I have read and agree to the Terms and Conditions.</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="privacy-checkbox">
+                            <label for="privacy-checkbox">I agree to the Privacy Policy.</label>
+                        </div>
+                        <button type="button" id="acceptBtn" class="btn btn--primary btn--full" disabled>Accept Terms</button>
+                        <p id="terms-login-error" class="terms-login-error"></p>
+                        <div id="success-message" class="success-message">You have accepted the terms. Thank you.</div>
+                    </div>
+
+                </main>
+            </div>
+
+        </div>
+    </main>
+
+    <button id="scrollToTopBtn" class="scroll-to-top" title="Go to top"><i class="fas fa-chevron-up"></i></button>
+
+    <footer class="main-footer reveal-up">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <h3 class="footer-logo">Beyond the Pyramids</h3>
+                <p>Curating the eternal legacy of Egypt since 2012.</p>
+            </div>
+            <nav class="footer-nav">
+                <div class="footer-group">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="/destinations">Destinations</a></li>
+                        <li><a href="/#packages">Tour Packages</a></li>
+                        <li><a href="/custom-trip">Custom Trips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-group">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="/about">Our Story</a></li>
+                        <li><a href="/faq">Common Questions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-group">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="/terms">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-bottom container">
+            <p>&copy; 2026 Beyond the Pyramids. All rights reserved.</p>
+            <div class="credit">Designed for the modern explorer.</div>
+        </div>
+    </footer>
+
+    <script>
+        const SERVER_DATA = { user: <%- json(user) %> };
+        window.SERVER_USER = SERVER_DATA.user;
+</script>
+    <script src="/js/terms.js"></script>
+    <script src="/js/global.js"></script>
+</body>
+
+</html>

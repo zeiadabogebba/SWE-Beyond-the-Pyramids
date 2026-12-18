@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Management - Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link rel="stylesheet" href="/css/adminBookings.css?v=2">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+</head>
+<body>
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <h2>Agency Admin</h2>
+                <button id="admin-theme-toggle" class="admin-theme-btn" title="Switch Theme">
+                    <span class="material-symbols-rounded">light_mode</span>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <%- include('partials/menuSide', { items: menuFor('admin'), active: '/admin/bookings' }) %>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="account-chip account-chip--sidebar">
+                    <div class="account-chip__avatar">
+                        <img src="<%= user.image || 'https://ui-avatars.com/api/?background=c8a96e&color=fff&name=' + encodeURIComponent(user.name) %>" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                    </div>
+                    <div>
+                        <span class="account-chip__label">Signed in as</span>
+                        <strong class="account-chip__name"><%= user.name %></strong>
+                    </div>
+                </div>
+                <a href="#" id="logout-link" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1>Booking Management</h1>
+                    <p>Manage all customer bookings and reservations</p>
+                </div>
+                <div class="top-bar-actions" style="display:flex;gap:1rem;align-items:center;">
+                    <select id="status-filter" style="background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);padding:0.5rem;border-radius:6px;">
+                        <option value="">All Statuses</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="checked-in">Checked In</option>
+                        <option value="checked-out">Checked Out</option>
+                    </select>
+                    <input type="text" id="search-input" placeholder="Search by booking #, guest..." style="background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);padding:0.5rem;border-radius:6px;width:220px;">
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-info"><h3>Total</h3><p class="stat-number" data-bind="total"></p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--color-success);background:rgba(76,175,80,0.1);"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info"><h3>Confirmed</h3><p class="stat-number" style="color:var(--color-success);" data-bind="confirmed"></p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--color-danger);background:rgba(239,68,68,0.1);"><i class="fas fa-times-circle"></i></div>
+                    <div class="stat-info"><h3>Cancelled</h3><p class="stat-number" style="color:var(--color-danger);" data-bind="cancelled"></p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--gold-primary);background:rgba(197,160,89,0.1);"><i class="fas fa-coins"></i></div>
+                    <div class="stat-info"><h3>Revenue</h3><p class="stat-number" style="color:var(--gold-primary);" data-bind="revenue"></p></div>
+                </div>
+            </section>
+
+            <section class="card" style="margin-top:1.5rem;">
+                <div id="bookings-table-container" style="overflow-x:auto;">
+                    <table class="activity-table" style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="border-bottom:2px solid var(--color-border);">
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Booking #</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Guest</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Package</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Date</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Amount</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Status</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Payment</th>
+                                <th style="text-align:left;padding:1rem;color:var(--color-text-muted);">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="bookingModal" hidden>
+        <div class="modal-content bm-dialog" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+            <div class="modal-header">
+                <h2 id="bm-title">Booking Details</h2>
+                <button type="button" class="modal-close" id="bookingModalClose" aria-label="Close">&times;</button>
+            </div>
+            <div id="bookingModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_DATA = <%- json({ user, bookings, stats }) %>;
+        App.bind({ total: SERVER_DATA.stats.total, confirmed: SERVER_DATA.stats.confirmed, cancelled: SERVER_DATA.stats.cancelled, revenue: 'EGP ' + App.money(SERVER_DATA.stats.revenue) });
+        const esc = App.escapeHtml;
+        const methodName = { instapay: 'InstaPay', 'vodafone-cash': 'Vodafone Cash' };
+        const btnStyle = (color) => `color:${color};border:1px solid ${color};background:transparent;padding:0.3rem 0.7rem;border-radius:4px;cursor:pointer;font-size:0.8rem;`;
+        const bookings = SERVER_DATA.bookings;
+        const egp = (n) => 'EGP ' + App.money(n);
+        const slug = (v) => String(v || '').replace(/\s+/g, '-');
+
+        function computeStatus(dbStatus, dateStr) {
+            if (dbStatus === 'cancelled') return 'cancelled';
+            if (!dateStr || dateStr.includes(' to ')) return dbStatus;
+            const today = new Date(); today.setHours(0,0,0,0);
+            const d = new Date(dateStr); d.setHours(0,0,0,0);
+            if (isNaN(d)) return dbStatus;
+            if (today < d)  return 'confirmed';
+            if (today.getTime() === d.getTime()) return 'checked-in';
+            return 'checked-out';
+        }
+
+        function rowHtml(booking) {
+            const computed = computeStatus(booking.status, booking.date);
+            return `
+                            <tr class="booking-row" data-id="${esc(booking._id)}" data-status="${esc(computed)}" data-search="${esc(booking.bookingNumber.toLowerCase())} ${esc((booking.userId ? booking.userId.name : booking.userEmail || '').toLowerCase())}" style="border-bottom:1px solid var(--color-border);">
+                                <td style="padding:0.8rem 1rem;"><strong style="color:var(--gold-primary);">${esc(booking.bookingNumber)}</strong></td>
+                                <td style="padding:0.8rem 1rem;">
+                                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                                        ${booking.userId && booking.userId.image ? `<img src="${esc(booking.userId.image)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">` : ''}
+                                        <div>
+                                            <div style="color:var(--color-text);font-size:0.9rem;">${esc(booking.userId ? booking.userId.name : booking.userEmail)}</div>
+                                            <div style="color:var(--color-text-muted);font-size:0.8rem;">${esc(booking.userId ? booking.userId.email : '')}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="padding:0.8rem 1rem;color:var(--color-text-secondary);font-size:0.9rem;">${esc(booking.packageName)}</td>
+                                <td style="padding:0.8rem 1rem;color:var(--color-text-secondary);font-size:0.9rem;">${esc(booking.date || App.formatDate(booking.createdAt))}</td>
+                                <td style="padding:0.8rem 1rem;"><strong style="color:var(--gold-primary);">EGP ${esc(booking.totalPrice ? booking.totalPrice.toLocaleString() : '-')}</strong></td>
+                                <td style="padding:0.8rem 1rem;"><span class="status-badge status-${esc(computed)}">${esc(computed.replace('-', ' '))}</span></td>
+                                <td style="padding:0.8rem 1rem;">
+                                    ${booking.status === 'cancelled' ? '<span class="status-badge status-cancelled">cancelled</span>'
+                                        : `<span class="status-badge status-${esc(slug(booking.paymentStatus))}">${esc(booking.paymentStatus)}</span>`}
+                                    <div style="color:var(--color-text-muted);font-size:0.75rem;margin-top:0.3rem;">${esc(methodName[booking.paymentMethod] || '')}${booking.paymentPlan === 'deposit' ? ' · deposit ' + esc(booking.depositPercent) + '%' : ''}</div>
+                                </td>
+                                <td style="padding:0.8rem 1rem;">
+                                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                        <button type="button" class="view-btn btn btn--small" data-id="${esc(booking._id)}" style="${btnStyle('var(--gold-primary)')}">Review</button>
+                                        ${booking.status !== 'cancelled' ? `
+                                        <button type="button" class="cancel-btn btn btn--small" data-id="${esc(booking._id)}" style="${btnStyle('var(--color-danger)')}">Cancel</button>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            </tr>`;
+        }
+
+        function applyFilters() {
+            const val = document.getElementById('status-filter').value;
+            const q = document.getElementById('search-input').value.toLowerCase();
+            document.querySelectorAll('.booking-row').forEach(row => {
+                row.style.display = ((!val || row.dataset.status === val) && (row.dataset.search || '').includes(q)) ? '' : 'none';
+            });
+        }
+
+        function renderRows() {
+            document.getElementById('bookings-tbody').innerHTML = bookings.map(rowHtml).join('');
+            applyFilters();
+        }
+        renderRows();
+
+        document.getElementById('status-filter').addEventListener('change', applyFilters);
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+
+        // ---------------- booking dialog (screenshots, travellers, payment steps)
+        const modal = document.getElementById('bookingModal');
+        const modalBody = document.getElementById('bookingModalBody');
+        let openId = null;
+
+        const field = (label, value) => `<div class="bm-field"><span class="bm-label">${label}</span><div>${value}</div></div>`;
+
+        function travellerHtml(t, i) {
+            return `
+                <div class="bm-traveller">
+                    <strong>${i + 1}. ${esc(t.name)}</strong>
+                    <div>${esc([t.gender, t.phone].filter(Boolean).join(' · '))}</div>
+                    ${t.idNumber ? `<div>ID / passport: ${esc(t.idNumber)}</div>` : ''}
+                    ${t.idPhoto ? `<a href="${esc(t.idPhoto)}" class="bm-thumb-link"><img src="${esc(t.idPhoto)}" alt="ID photo of ${esc(t.name)}"><span><i class="fas fa-id-card"></i> View ID photo</span></a>` : ''}
+                    ${(t.emergencyName || t.emergencyPhone) ? `<div>Emergency: ${esc([t.emergencyName, t.emergencyPhone].filter(Boolean).join(' · '))}</div>` : ''}
+                    ${t.knownDisease ? `<div>Medical: ${esc(t.knownDisease)}</div>` : ''}
+                </div>`;
+        }
+
+        function shotHtml(label, url) {
+            return `
+                <div class="bm-shot">
+                    <span class="bm-label">${label}</span>
+                    ${url ? `<a href="${esc(url)}"><img src="${esc(url)}" alt="${esc(label)}"></a>` : '<p class="bm-muted">Not uploaded yet.</p>'}
+                </div>`;
+        }
+
+        function viewBooking(id) {
+            const b = bookings.find(x => x._id === id);
+            if (!b) return;
+            openId = id;
+            const computed = computeStatus(b.status, b.date);
+            const cancelled = b.status === 'cancelled';
+            const guest = b.userId ? b.userId.name : (b.userEmail || 'Guest');
+            const email = b.userId ? b.userId.email : '';
+            const original = (b.basePrice || 0) * (b.travelers || 1);
+            const hasPromo = !!(b.promoCode && b.promoDiscount);
+            const received = b.collectedAmount;
+            const deposit = b.paymentPlan === 'deposit';
+            const amount = hasPromo
+                ? `<div class="bm-strike">${egp(original)}</div><strong class="bm-gold">${egp(b.totalPrice)}</strong>`
+                : `<strong class="bm-gold">${egp(b.totalPrice)}</strong>`;
+            const people = (b.travellerDetails || []).map(travellerHtml).join('') || '<p class="bm-muted">No traveller details on file.</p>';
+
+            const steps = [];
+            if (!cancelled) {
+                if (b.paymentStatus === 'verifying') steps.push(deposit ? { to: 'half paid', label: 'Verify deposit' } : { to: 'fully paid', label: 'Verify payment' });
+                if (b.paymentStatus === 'verifying payment 2') steps.push({ to: 'fully paid', label: 'Verify balance' });
+                if (b.paymentStatus === 'half paid') steps.push({ to: 'fully paid', label: 'Mark fully paid' });
+                if (b.paymentStatus === 'verifying' && deposit) steps.push({ to: 'fully paid', label: 'Mark fully paid' });
+            }
+
+            modalBody.innerHTML = `
+                <div class="bm-head">
+                    <div>
+                        <div class="bm-ref">${esc(b.bookingNumber)}</div>
+                        <div class="bm-muted">${esc(b.packageName)}</div>
+                    </div>
+                    <div class="bm-badges">
+                        <span class="status-badge status-${esc(computed)}">${esc(computed.replace('-', ' '))}</span>
+                        ${cancelled ? '' : `<span class="status-badge status-${esc(slug(b.paymentStatus))}">${esc(b.paymentStatus)}</span>`}
+                    </div>
+                </div>
+
+                <div class="bm-grid">
+                    ${field('Guest', `${esc(guest)}${email ? `<div class="bm-muted bm-small">${esc(email)}</div>` : ''}`)}
+                    ${field('Travel date', esc(b.date || 'To be confirmed'))}
+                    ${field('Travellers', `${esc(b.travelers)}${b.tier ? ` (${esc(b.tier)})` : ''}`)}
+                    ${field('Amount', amount)}
+                    ${field('Payment', `${esc(methodName[b.paymentMethod] || 'N/A')}${b.paymentPlan ? ' · ' + (deposit ? esc(b.depositPercent) + '% deposit' : 'Paid in full') : ''}`)}
+                    ${field('Promo code', hasPromo ? `<strong>${esc(b.promoCode)}</strong> (${esc(b.promoDiscount)}% off)` : 'None')}
+                    ${field('Received so far', egp(received))}
+                    ${field('Outstanding', cancelled ? '-' : egp(Math.max(0, b.totalPrice - received)))}
+                </div>
+
+                <div class="bm-shots">
+                    ${shotHtml(b.paymentScreenshot2 ? 'Payment screenshot (1st / deposit)' : 'Payment screenshot', b.paymentScreenshot)}
+                    ${b.paymentScreenshot2 ? shotHtml('Payment screenshot (2nd / balance)', b.paymentScreenshot2) : ''}
+                </div>
+
+                ${(b.tripPlan || []).length ? `<div class="bm-section"><span class="bm-label">Trip plan</span>
+                    ${b.tripPlan.map((d, i) => `<div class="bm-traveller"><strong>Day ${i + 1}: ${esc(d.place)} (${esc(d.date)})</strong>${[d.activities.join(', '), d.hotel && 'Night at ' + d.hotel, d.notes].filter(Boolean).map(x => `<div>${esc(x)}</div>`).join('')}</div>`).join('')}</div>` : ''}
+                ${b.specialRequests ? `<div class="bm-section"><span class="bm-label">Special requests</span><p>${esc(b.specialRequests)}</p></div>` : ''}
+
+                <div class="bm-section">
+                    <span class="bm-label">Travellers</span>
+                    ${people}
+                </div>
+
+                ${b.cancellationReason ? `<div class="bm-section"><span class="bm-label">Cancellation reason</span><p>${esc(b.cancellationReason)}</p></div>` : ''}
+
+                <div id="bm-error" class="bm-error" role="alert"></div>
+                ${cancelled ? '' : `
+                <div class="bm-actions">
+                    ${steps.map(s => `<button type="button" class="bm-btn bm-btn--primary" data-set="${esc(s.to)}">${esc(s.label)}</button>`).join('')}
+                    <button type="button" class="bm-btn bm-btn--danger" data-set="cancelled">Cancel booking</button>
+                </div>`}
+            `;
+            modal.hidden = false;
+        }
+
+        function closeModal() { modal.hidden = true; openId = null; }
+        document.getElementById('bookingModalClose').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden && !document.querySelector('.lightbox')) closeModal(); });
+
+        async function setStatus(id, status, btn) {
+            const errBox = document.getElementById('bm-error');
+            if (errBox) errBox.textContent = '';
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/admin/bookings/' + id + '/status', {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Update failed');
+                const i = bookings.findIndex(x => x._id === id);
+                bookings[i] = data.data.booking;
+                renderRows();
+                if (!modal.hidden && openId === id) viewBooking(id);
+            } catch (err) {
+                if (errBox) errBox.textContent = err.message; else alert(err.message);
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        document.getElementById('bookings-tbody').addEventListener('click', (e) => {
+            const view = e.target.closest('.view-btn');
+            if (view) { viewBooking(view.dataset.id); return; }
+            const cancel = e.target.closest('.cancel-btn');
+            if (cancel && confirm('Cancel this booking?')) setStatus(cancel.dataset.id, 'cancelled', cancel);
+        });
+
+        modalBody.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-set]');
+            if (!btn) return;
+            if (btn.dataset.set === 'cancelled' && !confirm('Cancel this booking?')) return;
+            setStatus(openId, btn.dataset.set, btn);
+        });
+
+</script>
+    <script src="/js/lightbox.js"></script>
+    <script src="/js/global.js"></script>
+    <script src="/js/admin-theme.js"></script>
+</body>
+</html>

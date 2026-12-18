@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations &amp; Guides | Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link rel="stylesheet" href="/css/adminPackages.css">
+</head>
+<body>
+<div class="dashboard-shell">
+
+<%- include('partials/adminSidebar', { active: '/admin/destinations' }) %>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="top-bar-left">
+                <h1>Destinations &amp; Guides</h1>
+                <p>The places you sell trips to, and the travel guide for each one</p>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn-primary" id="create-btn"><i class="fas fa-plus"></i> Add Destination</button>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search by name or destination...">
+                </div>
+            </div>
+        </div>
+
+        <section class="packages-grid" id="grid">
+            <% destinations.forEach(x => { %>
+            <article class="package-card-refined" data-search="<%= (x.name).toLowerCase() %>">
+                <div class="package-media">
+                    <img src="<%= x.image || '/images/WebsiteBanner.png' %>" alt="" loading="lazy">
+                    <span class="package-status-tag status-<%= x.status %>"><%= x.status %></span>
+                </div>
+                <div class="package-content">
+                    <div class="package-meta"><%= uses[x.name] || 0 %> packages, hotels &amp; activities &middot; <%= x.guide.pages.length ? 'Guide: ' + (x.guide.pages.length + 3) + ' pages' : 'No guide' %></div>
+                    <h4 class="package-title"><%= x.name %></h4>
+                    <p style="font-size:0.8rem;color:var(--color-text-muted);line-height:1.5;margin-bottom:20px;"><%= x.description.slice(0, 110) %><%= x.description.length > 110 ? '…' : '' %></p>
+                    <div class="package-footer">
+                        <div class="price-display"><span class="price-value">EGP <%= x.tripPrice.toLocaleString('en-US') %></span></div>
+                        <div class="action-buttons">
+                            <button class="btn-ghost" data-edit="<%= x._id %>">Edit</button>
+                            <button class="btn-danger" data-delete="<%= x._id %>" aria-label="Delete <%= x.name %>"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            <% }) %>
+        </section>
+    </main>
+</div>
+
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 id="modal-title"></h3>
+            <button type="button" class="modal-close" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="edit-form" class="form-grid">
+                <div class="form-group full-width">
+                    <label for="f-image">Photo</label>
+                    <input type="file" id="f-image" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <div class="form-group full-width">
+                    <label for="f-name">Name *</label>
+                    <input type="text" id="f-name" name="name" required maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label for="f-tripPrice">Custom trip price per traveller (EGP)</label>
+                    <input type="number" id="f-tripPrice" name="tripPrice" min="0" value="0">
+                    <small style="color:var(--color-text-muted);font-size:0.75rem;">0 hides it from the trip wizard</small>
+                </div>
+                <div class="form-group">
+                    <label for="f-status">Status</label>
+                    <select id="f-status" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="f-description">Description</label>
+                    <textarea id="f-description" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <fieldset>
+                        <legend>Travel guide (optional)</legend>
+                        <div class="form-grid">
+                            <div class="form-group full-width"><label for="g-tagline">Tagline</label><input type="text" id="g-tagline" maxlength="160"></div>
+                            <div class="form-group full-width"><label for="g-lead">Introduction</label><textarea id="g-lead" rows="3"></textarea></div>
+                            <div class="form-group full-width"><label for="g-facts">Quick facts <small style="font-weight:400;color:var(--color-text-muted)">(one per line: label | text)</small></label><textarea id="g-facts" rows="3" placeholder="Best time | October to April"></textarea></div>
+                        </div>
+                        <p class="builder-hint">Pages: one tip per line, written as heading | text. The guide appears on the site once it has a page.</p>
+                        <div id="g-pages" class="itin-builder"></div>
+                        <button type="button" class="add-row-btn" id="add-page"><i class="fas fa-plus"></i> Add Page</button>
+                    </fieldset>
+                </div>
+
+                <p class="form-group full-width" id="form-error" role="alert" style="color:var(--color-danger);font-weight:600;"></p>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-ghost" data-close>Cancel</button>
+            <button type="submit" class="btn-primary" form="edit-form" id="save-btn">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>window.CATALOGUE = { api: '/api/destinations', noun: 'Destination', items: <%- json(destinations) %> };</script>
+<script src="/js/adminCatalogue.js"></script>
+<script src="/js/global.js"></script>
+<script src="/js/admin-theme.js"></script>
+</body>
+</html>

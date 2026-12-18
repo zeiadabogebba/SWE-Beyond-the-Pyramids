@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotels &amp; Activities | Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+    <link rel="stylesheet" href="/css/adminPackages.css">
+</head>
+<body>
+<div class="dashboard-shell">
+
+<%- include('partials/adminSidebar', { active: '/admin/services' }) %>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div class="top-bar-left">
+                <h1>Hotels &amp; Activities</h1>
+                <p>What travellers can book on its own or add to a custom trip</p>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn-primary" id="create-btn"><i class="fas fa-plus"></i> Add Hotel or Activity</button>
+            </div>
+        </header>
+
+        <% const photo = Object.fromEntries(destinations.map(d => [d.name, d.image])); %>
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search by name or destination...">
+                </div>
+                <select id="type-filter" class="select-modern" aria-label="Filter by type"><option value="">All Types</option><option value="hotel">Hotels</option><option value="activity">Activities</option></select>
+            </div>
+        </div>
+
+        <section class="packages-grid" id="grid">
+            <% services.forEach(x => { %>
+            <article class="package-card-refined" data-search="<%= (x.name + ' ' + x.city).toLowerCase() %>" data-type="<%= x.type %>">
+                <div class="package-media">
+                    <img src="<%= x.image || photo[x.city] || '/images/WebsiteBanner.png' %>" alt="" loading="lazy">
+                    <span class="package-status-tag status-<%= x.status %>"><%= x.status %></span>
+                </div>
+                <div class="package-content">
+                    <div class="package-meta"><%= x.type === 'hotel' ? 'Hotel' + (x.stars ? ' · ' + x.stars + ' stars' : '') : 'Activity' + (x.duration ? ' · ' + x.duration + ' h' : '') %> · <%= x.city %></div>
+                    <h4 class="package-title"><%= x.name %></h4>
+                    <p style="font-size:0.8rem;color:var(--color-text-muted);line-height:1.5;margin-bottom:20px;"><%= x.description.slice(0, 110) %><%= x.description.length > 110 ? '…' : '' %></p>
+                    <div class="package-footer">
+                        <div class="price-display"><span class="price-value">EGP <%= x.price.toLocaleString('en-US') %></span></div>
+                        <div class="action-buttons">
+                            <button class="btn-ghost" data-edit="<%= x._id %>">Edit</button>
+                            <button class="btn-danger" data-delete="<%= x._id %>" aria-label="Delete <%= x.name %>"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            <% }) %>
+        </section>
+    </main>
+</div>
+
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 id="modal-title"></h3>
+            <button type="button" class="modal-close" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="edit-form" class="form-grid">
+                <div class="form-group full-width">
+                    <label for="f-image">Photo</label>
+                    <input type="file" id="f-image" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <div class="form-group full-width">
+                    <label for="f-name">Name *</label>
+                    <input type="text" id="f-name" name="name" required maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label for="f-type">Type</label>
+                    <select id="f-type" name="type"><option value="hotel">Hotel</option><option value="activity">Activity</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-city">Destination *</label>
+                    <select id="f-city" name="city" required><option value="">Select destination</option><% destinations.forEach(d => { %><option><%= d.name %></option><% }) %></select>
+                </div>
+                <div class="form-group">
+                    <label for="f-price">Price per person (EGP) *</label>
+                    <input type="number" id="f-price" name="price" min="1" required>
+                    <small style="color:var(--color-text-muted);font-size:0.75rem;">Per night for hotels, per visit for activities</small>
+                </div>
+                <div class="form-group" data-for="hotel"><label for="f-stars">Stars</label><input type="number" id="f-stars" name="stars" min="1" max="5"></div>
+                <div class="form-group" data-for="activity"><label for="f-duration">Duration (hours)</label><input type="number" id="f-duration" name="duration" min="0.5" step="0.5"></div>
+                <div class="form-group">
+                    <label for="f-status">Status</label>
+                    <select id="f-status" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="f-description">Description</label>
+                    <textarea id="f-description" name="description" rows="3"></textarea>
+                </div>
+
+                <p class="form-group full-width" id="form-error" role="alert" style="color:var(--color-danger);font-weight:600;"></p>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-ghost" data-close>Cancel</button>
+            <button type="submit" class="btn-primary" form="edit-form" id="save-btn">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>window.CATALOGUE = { api: '/api/services', noun: 'Hotel or Activity', items: <%- json(services) %> };</script>
+<script src="/js/adminCatalogue.js"></script>
+<script src="/js/global.js"></script>
+<script src="/js/admin-theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover Egypt's timeless wonders with Beyond the Pyramids. Book premium tours, Nile cruises, and custom Egyptian adventures.">
+    <title>Beyond the Pyramids | Premium Egyptian Adventures</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="/css/public.css?v=4">
+    <link rel="stylesheet" href="/css/cityGuide.css?v=2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+<body class="luxury-aesthetic">
+    <div id="scroll-progress" class="scroll-progress"></div>
+    <div id="custom-cursor" class="custom-cursor"><div class="cursor-pyramid"></div></div>
+    <div class="noise-overlay"></div>
+
+    <nav class="navbar" id="main-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="/"><img src="/images/WebsiteBanner.png" alt="Beyond the Pyramids Logo"></a>
+            </div>
+            <ul class="nav-menu">
+                <%- include('partials/menuTop', { items: menuFor('top') }) %>
+            </ul>
+            <div class="nav-actions">
+                <a href="/search" class="theme-toggle" aria-label="Search and compare" title="Search and compare"><i class="fas fa-magnifying-glass"></i></a>
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                    <i class="fas fa-sun sun-icon"></i>
+                    <i class="fas fa-moon moon-icon"></i>
+                </button>
+                <div class="nav-buttons">
+                    <% if (user) { %>
+                    <a href="/dashboard" class="btn btn--outline"><i class="fas fa-user"></i> <%= user.name.split(' ')[0] %></a>
+                    <a href="#" id="logout-btn" class="btn btn--primary">Logout</a>
+                    <% } else { %>
+                    <a href="/login" class="btn btn--outline">Log In</a>
+                    <a href="/register" class="btn btn--primary">Sign Up</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-background">
+                <video class="hero-video" autoplay muted loop playsinline>
+                    <source src="/images/LandingPageVideo1.mp4" type="video/mp4">
+                </video>
+                <div class="hero-video-overlay"></div>
+            </div>
+            <div class="hero-content container">
+                <h1 class="hero-title reveal-up">Uncover Egypt's <span class="text-gold">Timeless</span> Wonders</h1>
+                <p class="hero-description reveal-up">Experience the cradle of civilization with unparalleled luxury and expert guidance.</p>
+                <span class="hero-subtitle reveal-up">Exclusive Egyptian Travel</span>
+                <div class="hero-cta reveal-up">
+                    <a href="/register" id="hero-start-journey" class="btn btn--primary btn--large">Start Your Journey</a>
+                    <a href="/#destinations" class="btn btn--glass btn--large">Explore Destinations</a>
+                </div>
+                <div class="trust-indicators reveal-up">
+                    <div class="trust-item"><span class="trust-value">10,000+</span><span class="trust-label">Travelers</span></div>
+                    <div class="trust-item"><span class="trust-value">4.8/5</span><span class="trust-label">Avg Rating</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="destinations" class="section section--destinations">
+            <div class="container">
+                <div class="section-header align-center">
+                    <h2 class="section-title">Iconic Destinations</h2>
+                    <p class="section-subtitle">A curated selection of Egypt's most magnificent locations.</p>
+                </div>
+                <div class="grid grid--destinations" id="dynamicDestinationsGrid">
+                </div>
+                <div class="section-footer align-center">
+                    <a href="/destinations" class="btn btn--outline btn--large">View All Destinations</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="packages" class="section section--packages bg-alt">
+            <div class="container">
+                <div class="section-header align-center">
+                    <h2 class="section-title">Signature Packages</h2>
+                    <p class="section-subtitle">Expertly crafted itineraries for an effortless journey.</p>
+                </div>
+                <div class="grid grid--packages" id="dynamicPackagesGrid">
+                </div>
+                <div class="section-footer align-center">
+                    <a href="/packages/day" class="btn btn--outline btn--large">View All Daily Packages</a>
+                    <a href="/packages/week" class="btn btn--outline btn--large">View All Weekly Packages</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="city-guides" class="section section--guides">
+            <div class="container">
+                <div class="section-header align-center">
+                    <h2 class="section-title">Travel Guides</h2>
+                    <p class="section-subtitle">What to see, how to get around, what to eat and what to know before you go.</p>
+                </div>
+                <div id="guides-area"></div>
+            </div>
+        </section>
+
+        <section class="section section--steps">
+            <div class="container">
+                <div class="section-header align-center">
+                    <h2 class="section-title">Your Path to Egypt</h2>
+                    <p class="section-subtitle">Four simple steps to an unforgettable adventure.</p>
+                </div>
+                <div class="steps-container">
+                    <div class="step-item"><div class="step-icon">01</div><h3 class="step-label">Select</h3><p class="step-description">Choose from our curated tours or build your custom package.</p></div>
+                    <div class="step-item"><div class="step-icon">02</div><h3 class="step-label">Book</h3><p class="step-description">Secure your dates with our effortless, secure online booking.</p></div>
+                    <div class="step-item"><div class="step-icon">03</div><h3 class="step-label">Confirm</h3><p class="step-description">Receive your luxury itinerary and travel confirmation instantly.</p></div>
+                    <div class="step-item"><div class="step-icon">04</div><h3 class="step-label">Experience</h3><p class="step-description">Relax as we handle every detail of your Egyptian journey.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--testimonials">
+            <div class="container">
+                <div class="section-header align-center">
+                    <h2 class="section-title">Traveler Stories</h2>
+                    <p class="section-subtitle">Real experiences from those who ventured Beyond the Pyramids.</p>
+                </div>
+                <div id="testimonialsContainer" class="testimonials-wrapper">
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="about-section">
+            <div class="container about-grid">
+                <div class="about-visual"><div class="pyramid-graphic"></div></div>
+                <div class="about-content">
+                    <h2 class="section-title">The Legacy of <span class="text-gold">Beyond the Pyramids</span></h2>
+                    <p class="lead">We are more than a travel agency; we are guardians of the Egyptian experience.</p>
+                    <p>Founded by historians and travel enthusiasts, our mission is to reveal the soul of Egypt through authentic encounters, expert storytelling, and uncompromising quality.</p>
+                    <div class="about-stats">
+                        <div class="stat-box"><span class="stat-value">10k+</span><span class="stat-tag">Travelers</span></div>
+                        <div class="stat-box"><span class="stat-value">50+</span><span class="stat-tag">Cities</span></div>
+                        <div class="stat-box"><span class="stat-value">100+</span><span class="stat-tag">Historians</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand"><h3 class="footer-logo">Beyond the Pyramids</h3><p>Curating the eternal legacy of Egypt since 2012.</p></div>
+            <nav class="footer-nav">
+                <div class="footer-group"><h4>Explore</h4><ul><li><a href="/destinations">Destinations</a></li><li><a href="/#packages">Tour Packages</a></li><li><a href="/custom-trip">Custom Trips</a></li></ul></div>
+                <div class="footer-group"><h4>Company</h4><ul><li><a href="/about">Our Story</a></li><li><a href="/faq">Common Questions</a></li></ul></div>
+                <div class="footer-group"><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li></ul></div>
+            </nav>
+        </div>
+        <div class="footer-bottom container"><p>&copy; 2026 Beyond the Pyramids. All rights reserved.</p><div class="credit">Designed for the modern explorer.</div></div>
+    </footer>
+
+    <script>
+        const PAGE = <%- json({ user, dayPackages, weekPackages, singlePackages, recentReviews, destinations, guides }) %>;
+        const SERVER_DATA = {
+            user: PAGE.user,
+            singlePackages: PAGE.singlePackages,
+            dayPackages: PAGE.dayPackages,
+            weekPackages: PAGE.weekPackages,
+            reviews: PAGE.recentReviews
+        };
+
+        const esc = App.escapeHtml;
+        App.renderList('#dynamicDestinationsGrid', PAGE.destinations, d => `
+                    <a href="/destinations/${esc(d.slug)}" class="destination-card reveal-up">
+                        <div class="destination-image" style="background-image: url('${esc(d.image)}')"></div>
+                        <div class="destination-info">
+                            <h3>${esc(d.name)}</h3>
+                            <p>Tours, hotels &amp; activities</p>
+                        </div>
+                    </a>`);
+
+        const packageCard = (pkg, label, subtitle) => `
+                    <a href="/packages/${pkg._id}" class="package-card reveal-up">
+                        <div class="package-image" style="background-image: url('${pkg.image}')">${Fav.button(pkg._id)}</div>
+                        <div class="package-info">
+                            <span class="package-type">${label}</span>
+                            <h3>${esc(pkg.name)}</h3>
+                            <p>${subtitle}</p>
+                            <div class="package-meta">
+                                <span><i class="fas fa-star"></i> ${pkg.rating}</span>
+                                <span class="price">EGP ${App.money(pkg.price)}</span>
+                            </div>
+                        </div>
+                    </a>`;
+        // One row of three: the best-rated day and week packages.
+        const featuredPackages = [
+            ...PAGE.dayPackages.map(pkg => ({ pkg, label: 'Day Package', sub: esc(pkg.city) })),
+            ...PAGE.weekPackages.map(pkg => ({ pkg, label: 'Week Package', sub: `${esc(pkg.city)} · ${pkg.durationDays} days` })),
+        ].sort((a, b) => b.pkg.rating - a.pkg.rating).slice(0, 3);
+        document.getElementById('dynamicPackagesGrid').innerHTML =
+            featuredPackages.map(({ pkg, label, sub }) => packageCard(pkg, label, sub)).join('');
+
+        // Travel guides: readers must be logged in, like on the Adrenaline site.
+        document.getElementById('guides-area').innerHTML = !PAGE.user ? `
+            <div class="cityguide-lock reveal-up">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+                <p class="cityguide-lock__text">Log in to read our destination guides.</p>
+                <a href="${App.loginUrl('/#city-guides')}" class="btn btn--primary btn--small">Log In</a>
+            </div>` : `
+            <ul class="guide-shelf reveal-up">${PAGE.guides.map(g => `
+                <li>
+                    <a class="guide-card" href="/guides/${esc(g.slug)}">
+                        <span class="guide-card__cover"><img src="${esc(g.cover)}" alt="Cover of the ${esc(g.name)} guide" loading="lazy">
+                            <span class="guide-card__pages"><i class="fas fa-book-open"></i> ${g.pageCount} pages</span></span>
+                        <span class="guide-card__body">
+                            <span class="guide-card__name">${esc(g.name)}</span>
+                            <span class="guide-card__cta">Open guide <i class="fas fa-arrow-right"></i></span>
+                        </span>
+                    </a>
+                </li>`).join('')}
+            </ul>`;
+
+        App.renderList('#testimonialsContainer', PAGE.recentReviews, review => `
+                    <div class="testimonial-card reveal-up">
+                        <div class="testimonial-stars">${'<i class="fas fa-star"></i>'.repeat(review.rating)}</div>
+                        <h4>"${esc(review.title)}"</h4>
+                        <p>${esc(review.text.substring(0, 120))}...</p>
+                        ${review.photos && review.photos.length ? `
+                        <div class="review-photos">
+                            ${review.photos.slice(0, 4).map(photo => `<a href="${photo}" target="_blank" rel="noopener"><img src="${photo}" alt="Review photo" class="review-photo-thumb" loading="lazy"></a>`).join('')}
+                        </div>` : ''}
+                        <div class="testimonial-author">
+                            <img src="${review.userId && review.userId.image ? review.userId.image : App.avatarFor('Traveler')}" alt="${esc(review.userId ? review.userId.name : 'Traveler')}">
+                            <span>${esc(review.userId ? review.userId.name : 'Verified Traveler')}</span>
+                        </div>
+                    </div>`);
+    </script>
+    <script src="/js/lightbox.js"></script>
+    <script src="/js/global.js"></script>
+    <script src="/js/index.js"></script>
+</body>
+</html>

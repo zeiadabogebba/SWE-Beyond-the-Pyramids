@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= destination.name %> - Beyond the Pyramids</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/favourites.css">
+    <link rel="stylesheet" href="/css/explore.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>window.SERVER_USER = <%- json(user) %>;</script>
+    <script src="/js/app.js"></script>
+    <script src="/js/favourites.js"></script>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <div class="page-shell">
+
+<%- include('partials/sidebar', { active: '/destinations' }) %>
+
+        <div class="page-content">
+            <div class="ex-page">
+                <header class="ex-hero">
+                    <img src="<%= destination.image || '/images/WebsiteBanner.png' %>" alt="">
+                    <div class="ex-hero__text">
+                        <a href="/destinations" class="ex-back"><i class="fas fa-arrow-left"></i> All destinations</a>
+                        <h1><%= destination.name %></h1>
+                        <p><%= destination.guide.tagline %></p>
+                    </div>
+                </header>
+
+                <div class="ex-intro">
+                    <p><%= destination.description %></p>
+                    <div class="ex-actions">
+                        <% if (destination.tripPrice > 0) { %><a class="btn btn--primary" href="/custom-trip?destination=<%= destination._id %>"><i class="fas fa-compass"></i> Add to a custom trip</a><% } %>
+                        <% if (destination.guide.pages.length) { %><a class="btn btn--outline" href="/guides/<%= destination.slug %>"><i class="fas fa-book-open"></i> Read the travel guide</a><% } %>
+                    </div>
+                </div>
+
+                <% [['Tours', tours], ['Hotels', hotels], ['Activities', activities]].forEach(([title, items]) => { if (items.length) { %>
+                <section class="ex-section">
+                    <h2><%= title %></h2>
+                    <div class="fav-grid">
+                        <% items.forEach(item => { %><%- include('partials/itemCard', { item }) %><% }) %>
+                    </div>
+                </section>
+                <% } }) %>
+                <% if (!tours.length && !hotels.length && !activities.length) { %>
+                <div class="fav-empty"><i class="fas fa-map-location-dot"></i>Nothing to book here yet.</div>
+                <% } %>
+            </div>
+
+<%- include('partials/footer') %>
+        </div>
+    </div>
+
+    <script src="/js/global.js"></script>
+</body>
+
+</html>
