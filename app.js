@@ -25,7 +25,7 @@ const menuRoutes        = require('./routes/menuRoutes');
 const externalRoutes    = require('./routes/externalRoutes');
 const pageRoutes    = require('./routes/pageRoutes');
 
-const app = express();
+const app = express().set('trust proxy', 1); // Render's proxy: use the visitor's own IP
 
 app.set('view engine', 'ejs');
 // JSON that is safe to print inside a <script> tag.
