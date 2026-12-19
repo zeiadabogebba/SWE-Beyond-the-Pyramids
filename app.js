@@ -34,7 +34,7 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use((req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
-app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, max: 200, message: { status: 'fail', message: 'Too many requests.' } }));
+app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, max: 1000, message: { status: 'fail', message: 'Too many requests.' } }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 // After the body is read, so that operators such as $gt are removed from it.
